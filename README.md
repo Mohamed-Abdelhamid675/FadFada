@@ -1,36 +1,104 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HealthCare: therapy platform (first version)
 
-## Getting Started
+A working first version of the therapy platform from the product plan, built on **sample data**.
+It is Egyptian Arabic first (right-to-left), with English as a switch in the top bar.
 
-First, run the development server:
+> This is a demo. Nothing is sent to a server: accounts, intake answers and bookings are saved
+> only in your own browser. Do not use it with real patients yet.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## What works today
+
+- **Sign up**, including anonymous mode (a nickname instead of your real name).
+- **Intake questions**: a safety screen first, then concerns, goals and preferences.
+  Answering "yes" on the safety screen shows crisis numbers instead of a booking page.
+- **Therapist search** with filters, and **matching** from your intake answers.
+  Clinical concerns (anxiety, depression, trauma, grief) only show licensed therapists, not coaches.
+- **Therapist profiles** with verified credentials and the **Trust Score** breakdown
+  (shown as "New" until 10 patients have shared check-ins).
+- **Booking** a time, choosing video or audio-only, and seeing or cancelling it under "My sessions".
+
+Not built yet, on purpose: real video, payments (Paymob or Fawry), AI session notes, a real database and real logins.
+
+## How to run it
+
+You need [Node.js](https://nodejs.org) (already installed on this computer).
+
+1. Open this folder (`healthcare-app`) in VS Code: **File → Open Folder…**
+2. Open the terminal inside VS Code: **Terminal → New Terminal**
+3. The first time only, download the project's libraries:
+   ```
+   npm install
+   ```
+4. Start the app:
+   ```
+   npm run dev
+   ```
+5. Open **http://localhost:3000** in your browser.
+6. To stop the app, click in the terminal and press **Ctrl + C**.
+
+While `npm run dev` is running, any file you save updates the page in the browser automatically.
+
+To start over with no accounts or bookings, open your browser's developer tools
+(F12) → Application → Local Storage → `http://localhost:3000` → Clear.
+
+## How the code is organized
+
+The code follows object-oriented design: each idea in the product is a class,
+and each class has one job.
+
+```
+src/
+  app/                 Pages (each folder is a web address, e.g. app/therapists → /therapists)
+  components/          Pieces of screen, grouped by feature
+    ui/                Reusable building blocks: Button, Card, Badge, form fields
+    layout/            Header and footer
+    auth/  intake/  therapists/  booking/
+  core/                The "brain" of the app, with no screen code in it
+    models/            Classes for the main things: Patient, Therapist, Booking, TrustScore, IntakeAnswers, TimeSlot
+    repositories/      Classes that save and load data (today: browser storage and sample data)
+    services/          Classes with the business rules: AuthService, IntakeService,
+                       TherapistSearchService, MatchingService, BookingService
+    container.ts       Creates every service in one place
+    types.ts           Shared names like Specialty, Gender, SessionMode
+  i18n/                Languages: the Translator class and the Arabic and English text
+  data/                Sample therapists (made up for the demo)
+  config/              App settings and the crisis phone numbers
+  hooks/               Small React helpers, e.g. "who is signed in"
+  lib/utils/           Helper classes: DateUtils, Validator, IdGenerator
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+How the layers talk to each other:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+Page  →  Component  →  Service (rules)  →  Repository (storage)  →  Model (data + behaviour)
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Because screens only talk to services, we can later swap browser storage for a real
+database by changing the repositories, without touching the screens.
 
-## Learn More
+### Where to change common things
 
-To learn more about Next.js, take a look at the following resources:
+| I want to change… | Edit this file |
+| --- | --- |
+| Arabic or English wording | `src/i18n/dictionaries/ar.ts` and `en.ts` |
+| Sample therapists | `src/data/therapists.mock.ts` |
+| Trust Score weights or bands | `src/core/models/TrustScore.ts` |
+| Matching rules | `src/core/services/MatchingService.ts` |
+| Booking rules (notice, cancellation) | `src/core/services/BookingService.ts`, `src/core/models/Booking.ts` |
+| Crisis phone numbers | `src/config/crisis.ts` |
+| App name or brand colours | `src/config/app.ts`, `src/app/globals.css` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Useful commands
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Runs the app while you work on it |
+| `npm run build` | Checks everything compiles and builds the final version |
+| `npm run lint` | Checks the code for common mistakes |
 
-## Deploy on Vercel
+## Before real patients use it
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Confirm the crisis numbers in `src/config/crisis.ts` with the General Secretariat of Mental Health.
+- Have the Arabic clinical and legal text reviewed; use validated Arabic PHQ-9 and GAD-7.
+- Add a secure server database, real logins with 2-factor, payments, and video.
+- Get legal review under Egypt's Personal Data Protection Law before storing health data.

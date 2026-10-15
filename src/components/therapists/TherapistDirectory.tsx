@@ -1,0 +1,76 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useMemo, useState } from "react";
+import { services } from "@/core/container";
+import type { TherapistMatch } from "@/core/services/MatchingService";
+import { EMPTY_FILTERS, type TherapistFilters as Filters } from "@/core/services/TherapistSearchService";
+import { useCurrentPatient } from "@/hooks/useCurrentPatient";
+import { useTranslator } from "@/i18n/LocaleProvider";
+import { TherapistCard } from "./TherapistCard";
+import { TherapistFilters } from "./TherapistFilters";
+
+function initialFilters(kindParam: string | null): Filters {
+  const kind = kindParam === "therapist" || kindParam === "coach" ? kindParam : "any";
+  return { ...EMPTY_FILTERS, kind };
+}
+
+export function TherapistDirectory() {
+  const tr = useTranslator();
+  const t = tr.t.therapists;
+  const params = useSearchParams();
+  const { patient, ready } = useCurrentPatient();
+  const [filters, setFilters] = useState<Filters>(() => initialFilters(params.get("kind")));
+
+  const intake = useMemo(() => (patient ? services.intake.findForPatient(patient.id) : undefined), [patient]);
+
+  // With intake answers: rank by match. Without: plain search, best trusted first.
+  const results: TherapistMatch[] = useMemo(() => {
+    const found = services.therapists.search(filters);
+    return intake ? services.matching.rank(found, intake) : found.map((therapist) => ({ therapist, score: 0, reasons: [] }));
+  }, [filters, intake]);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold">{t.title}</h1>
+        <p className="text-slate-600">{t.subtitle}</p>
+      </div>
+
+      {ready && (
+        <div className="rounded-xl bg-brand-50 px-4 py-3 text-sm text-brand-800">
+          {intake ? (
+            <>
+              <p>{t.matched}</p>
+              {intake.suggestsClinicalNeed() && <p className="mt-1">{t.clinicalNote}</p>}
+            </>
+          ) : (
+            <Link href={patient ? "/intake" : "/signup"} className="underline">
+              {t.takeIntake}
+            </Link>
+          )}
+        </div>
+      )}
+
+      <TherapistFilters value={filters} onChange={setFilters} />
+
+      <div className="flex items-center justify-between text-sm text-slate-600">
+        <span>{tr.format(t.results, { count: results.length })}</span>
+        <button type="button" onClick={() => setFilters(EMPTY_FILTERS)} className="text-brand-700 hover:underline">
+          {t.clear}
+        </button>
+      </div>
+
+      {results.length === 0 ? (
+        <p className="rounded-2xl bg-white p-8 text-center text-slate-600 ring-1 ring-slate-200">{t.none}</p>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2">
+          {results.map((m) => (
+            <TherapistCard key={m.therapist.id} therapist={m.therapist} reasons={m.reasons} tr={tr} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
