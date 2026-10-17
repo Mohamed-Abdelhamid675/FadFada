@@ -28,8 +28,10 @@ export function SessionHistoryPage({ role }: { role: SessionViewer["role"] }) {
 
   useEffect(() => {
     if (viewer?.role !== role) return;
-    setHistory(services.calls.historyFor(viewer));
-    setLoaded(true);
+    void services.calls.historyFor(viewer).then((entries) => {
+      setHistory(entries);
+      setLoaded(true);
+    });
   }, [viewer, role]);
 
   if (!ready) return null;

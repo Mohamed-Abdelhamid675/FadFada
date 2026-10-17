@@ -1,12 +1,13 @@
 import { User, type UserRole } from "./User";
 
-/** The sign-in account of a therapist, doctor or coach. Their professional details live in their application. */
+/**
+ * The account of a therapist, doctor or coach. Their professional details live in their application.
+ * Passwords are handled by the login system, never stored here.
+ */
 export interface PractitionerAccountRecord {
   id: string;
   email: string;
   fullName: string;
-  /** One-way hash of the password; the account id is the salt. */
-  passwordHash: string;
   /**
    * The public profile clients book with (e.g. "th-nour"), once the practitioner is approved
    * and live. Empty until then.
@@ -21,7 +22,6 @@ export class PractitionerAccount extends User {
     email: string,
     createdAt: Date,
     public readonly fullName: string,
-    public readonly passwordHash: string,
     public readonly therapistProfileId: string | null,
   ) {
     super(id, email, createdAt);
@@ -45,11 +45,11 @@ export class PractitionerAccount extends User {
   }
 
   static create(input: Omit<PractitionerAccountRecord, "createdAt">): PractitionerAccount {
-    return new PractitionerAccount(input.id, input.email, new Date(), input.fullName, input.passwordHash, input.therapistProfileId ?? null);
+    return new PractitionerAccount(input.id, input.email, new Date(), input.fullName, input.therapistProfileId ?? null);
   }
 
   static fromRecord(r: PractitionerAccountRecord): PractitionerAccount {
-    return new PractitionerAccount(r.id, r.email, new Date(r.createdAt), r.fullName, r.passwordHash, r.therapistProfileId ?? null);
+    return new PractitionerAccount(r.id, r.email, new Date(r.createdAt), r.fullName, r.therapistProfileId ?? null);
   }
 
   toRecord(): PractitionerAccountRecord {
@@ -57,7 +57,6 @@ export class PractitionerAccount extends User {
       id: this.id,
       email: this.email,
       fullName: this.fullName,
-      passwordHash: this.passwordHash,
       therapistProfileId: this.therapistProfileId ?? undefined,
       createdAt: this.createdAt.toISOString(),
     };

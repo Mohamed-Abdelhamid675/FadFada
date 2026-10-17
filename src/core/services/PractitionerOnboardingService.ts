@@ -1,7 +1,8 @@
 import { EgyptianNationalId } from "../models/EgyptianNationalId";
 import { PractitionerApplication, type Declarations, type DocumentMeta, type PractitionerProfile } from "../models/PractitionerApplication";
 import { PractitionerPolicy, type CredentialField, type DocumentType, type PractitionerType } from "../policies/PractitionerPolicy";
-import type { ApplicationRepository } from "../repositories/ApplicationRepository";
+import type { ApplicationStore } from "../repositories/ports";
+import type { DocumentStorage } from "../storage/DocumentStorage";
 import type { Gender, Locale, Specialty } from "../types";
 import { Validator } from "@/lib/utils/Validator";
 import { AuthService } from "./AuthService";
@@ -21,7 +22,10 @@ export interface PractitionerDraft {
   bio: string;
   nationalId: string;
   credentials: Partial<Record<CredentialField, string>>;
+  /** Details of the chosen files, shown in the form. */
   documents: Partial<Record<DocumentType, DocumentMeta>>;
+  /** The chosen files themselves, uploaded when the application is submitted. */
+  files: Partial<Record<DocumentType, File>>;
   declarations: Declarations;
 }
 
@@ -40,6 +44,7 @@ export const EMPTY_DRAFT: PractitionerDraft = {
   nationalId: "",
   credentials: {},
   documents: {},
+  files: {},
   declarations: { accurate: false, consentToChecks: false, codeOfConduct: false, noPrescribing: false },
 };
 
@@ -62,7 +67,11 @@ export type FieldErrorCode =
   | "fileMissing"
   | "fileTooLarge"
   | "fileWrongType"
-  | "mustAccept";
+  | "mustAccept"
+  /** The account was created but must be confirmed by email first. */
+  | "confirmEmail"
+  | "weakPassword"
+  | "unknown";
 
 /** Errors keyed by field name, e.g. { email: "invalidEmail", "documents.mohLicense": "fileMissing" }. */
 export type FieldErrors = Record<string, FieldErrorCode>;
@@ -76,11 +85,12 @@ export class PractitionerOnboardingService {
 
   constructor(
     private readonly auth: AuthService,
-    private readonly applications: ApplicationRepository,
+    private readonly applications: ApplicationStore,
+    private readonly documents: DocumentStorage,
   ) {}
 
   /** Checks one step of the form. An empty result means the step is complete. */
-  validateStep(step: OnboardingStep, d: PractitionerDraft): FieldErrors {
+  async validateStep(step: OnboardingStep, d: PractitionerDraft): Promise<FieldErrors> {
     const errors: FieldErrors = {};
     const require = (field: string, value: string) => !Validator.isFilled(value) && (errors[field] = "required");
 
@@ -95,7 +105,7 @@ export class PractitionerOnboardingService {
         if (!d.gender) errors.gender = "pickOne";
         if (!Validator.isEgyptianMobile(d.phone)) errors.phone = "invalidPhone";
         if (!Validator.isEmail(d.email)) errors.email = "invalidEmail";
-        else if (this.auth.isEmailTaken(d.email)) errors.email = "emailTaken";
+        else if (await this.auth.isEmailTaken(d.email)) errors.email = "emailTaken";
         if (!Validator.hasMinLength(d.password, AuthService.MIN_PASSWORD_LENGTH)) errors.password = "passwordTooShort";
         break;
 
@@ -144,14 +154,23 @@ export class PractitionerOnboardingService {
     return null;
   }
 
-  /** Re-checks every step, then creates the account and the application. */
+  /** Re-checks every step, creates the account, uploads the documents, then saves the application. */
   async submit(d: PractitionerDraft): Promise<SubmitResult> {
     for (const step of ONBOARDING_STEPS) {
-      const errors = this.validateStep(step, d);
+      const errors = await this.validateStep(step, d);
       if (Object.keys(errors).length > 0) return { ok: false, step, errors };
     }
 
-    const account = await this.auth.registerPractitioner(d.fullNameEn, d.email, d.password);
+    const registered = await this.auth.registerPractitioner(d.fullNameEn, d.email, d.password);
+    if (!registered.ok) return { ok: false, step: "account", errors: { email: registered.error } };
+    const account = registered.account;
+
+    // Upload each file now that the account exists (storage rules need a signed-in owner).
+    const documents: Partial<Record<DocumentType, DocumentMeta>> = {};
+    for (const [doc, file] of Object.entries(d.files) as [DocumentType, File][]) {
+      documents[doc] = await this.documents.upload(account.id, doc, file);
+    }
+
     const profile: PractitionerProfile = {
       fullNameAr: d.fullNameAr.trim(),
       fullNameEn: d.fullNameEn.trim(),
@@ -168,14 +187,14 @@ export class PractitionerOnboardingService {
       profile,
       nationalId: EgyptianNationalId.normalize(d.nationalId),
       credentials: d.credentials,
-      documents: d.documents,
+      documents,
       declarations: d.declarations,
     });
-    this.applications.save(application);
+    await this.applications.save(application);
     return { ok: true, application };
   }
 
-  findForPractitioner(practitionerId: string): PractitionerApplication | undefined {
+  findForPractitioner(practitionerId: string): Promise<PractitionerApplication | undefined> {
     return this.applications.findById(practitionerId);
   }
 }

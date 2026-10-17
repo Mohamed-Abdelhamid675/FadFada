@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { services } from "@/core/container";
-import { PractitionerApplication, type CheckResult } from "@/core/models/PractitionerApplication";
+import type { PractitionerAccount } from "@/core/models/PractitionerAccount";
+import { PractitionerApplication, type CheckResult, type DocumentMeta } from "@/core/models/PractitionerApplication";
 import type { VerificationCheckId } from "@/core/policies/PractitionerPolicy";
 import { useTranslator } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils/cn";
@@ -20,21 +21,31 @@ export function ApplicationReview({ id }: { id: string }) {
   const [application, setApplication] = useState<PractitionerApplication | null | undefined>(undefined);
   const [note, setNote] = useState("");
   const [noteError, setNoteError] = useState(false);
+  const [account, setAccount] = useState<PractitionerAccount | null>(null);
 
-  useEffect(() => setApplication(services.review.get(id) ?? null), [id]);
+  useEffect(() => {
+    void (async () => {
+      setApplication((await services.review.get(id)) ?? null);
+      setAccount((await services.review.accountFor(id)) ?? null);
+    })();
+  }, [id]);
   if (application === undefined) return null;
   if (application === null) return <Card className="text-center">{t.empty}</Card>;
 
-  const account = services.review.accountFor(id);
   const p = application.profile;
   const nid = application.nationalId;
   const sep = tr.locale === "ar" ? "، " : ", ";
 
-  const setCheck = (check: VerificationCheckId, result: CheckResult) => setApplication(services.review.setCheck(id, check, result));
+  const setCheck = (check: VerificationCheckId, result: CheckResult) => void services.review.setCheck(id, check, result).then(setApplication);
+  // Opens an uploaded scan in a new tab (only when files are kept, i.e. with Supabase).
+  const openDocument = async (meta: DocumentMeta) => {
+    const url = await services.review.documentLink(meta);
+    if (url) window.open(url, "_blank", "noopener");
+  };
   const decideWithNote = (action: "requestInfo" | "reject") => {
     if (!note.trim()) return setNoteError(true);
     setNoteError(false);
-    setApplication(services.review[action](id, note.trim()));
+    void services.review[action](id, note.trim()).then(setApplication);
   };
 
   return (
@@ -115,6 +126,11 @@ export function ApplicationReview({ id }: { id: string }) {
                 <p className="truncate text-xs text-muted" dir="ltr" style={{ textAlign: "start" }}>
                   {file ? `${file.name} · ${Math.max(1, Math.round(file.size / 1024))} KB` : "—"}
                 </p>
+                {file?.path && (
+                  <button type="button" onClick={() => void openDocument(file)} className="mt-1 text-xs font-semibold text-brand-700 hover:underline">
+                    {t.viewDocument}
+                  </button>
+                )}
               </li>
             );
           })}
@@ -128,7 +144,7 @@ export function ApplicationReview({ id }: { id: string }) {
           {application.isOpen() && (
             <button
               type="button"
-              onClick={() => setApplication(services.review.verifyAllChecks(id))}
+              onClick={() => void services.review.verifyAllChecks(id).then(setApplication)}
               className="rounded-full border border-dashed border-brand-300 px-4 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50"
             >
               {tr.t.demo.verifyAll}
@@ -165,7 +181,7 @@ export function ApplicationReview({ id }: { id: string }) {
           />
           {noteError && <p className="mt-2 text-sm text-red-700">{t.noteRequired}</p>}
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <Button onClick={() => setApplication(services.review.approve(id))} disabled={!application.canBeApproved()}>
+            <Button onClick={() => void services.review.approve(id).then(setApplication)} disabled={!application.canBeApproved()}>
               {t.approve}
             </Button>
             <Button variant="secondary" onClick={() => decideWithNote("requestInfo")}>

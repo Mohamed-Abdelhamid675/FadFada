@@ -11,6 +11,8 @@ export interface DocumentMeta {
   size: number;
   type: string;
   uploadedAt: string;
+  /** Where the file is kept in secure storage (real mode only). */
+  path?: string;
 }
 
 export interface PractitionerProfile {

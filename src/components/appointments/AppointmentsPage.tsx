@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { services } from "@/core/container";
 import type { Booking } from "@/core/models/Booking";
 import type { SessionViewer } from "@/core/models/SessionViewer";
-import type { SessionHistoryEntry } from "@/core/services/SessionCallService";
+import type { SessionHistoryEntry, SessionListItem } from "@/core/services/SessionCallService";
 import { useSessionViewer } from "@/hooks/useSessionViewer";
 import { useTranslator } from "@/i18n/LocaleProvider";
 import { ButtonLink } from "../ui/Button";
@@ -28,18 +28,21 @@ export function AppointmentsPage({ role }: { role: SessionViewer["role"] }) {
   const params = useSearchParams();
   const { viewer, practitioner, ready } = useSessionViewer();
   const confirm = useConfirm();
-  const [upcoming, setUpcoming] = useState<Booking[]>([]);
+  const [upcoming, setUpcoming] = useState<SessionListItem[]>([]);
   const [history, setHistory] = useState<SessionHistoryEntry[]>([]);
   const [loaded, setLoaded] = useState(false);
 
-  const reload = useCallback(() => {
+  const reload = useCallback(async () => {
     if (!viewer || viewer.role !== role) return;
-    setUpcoming(services.calls.upcomingFor(viewer));
-    setHistory(services.calls.historyFor(viewer));
+    const [nextUpcoming, nextHistory] = await Promise.all([services.calls.upcomingFor(viewer), services.calls.historyFor(viewer)]);
+    setUpcoming(nextUpcoming);
+    setHistory(nextHistory);
     setLoaded(true);
   }, [viewer, role]);
 
-  useEffect(reload, [reload]);
+  useEffect(() => {
+    void reload();
+  }, [reload]);
 
   if (!ready) return null;
   if (!viewer || viewer.role !== role) {
@@ -67,8 +70,8 @@ export function AppointmentsPage({ role }: { role: SessionViewer["role"] }) {
       tone: "danger",
     });
     if (!ok) return;
-    services.bookings.cancel(booking.id, viewer.id);
-    reload();
+    await services.bookings.cancel(booking.id, viewer.id);
+    await reload();
   };
 
   const completed = history.filter((h) => h.booking.displayStatus() === "completed");
@@ -111,9 +114,9 @@ export function AppointmentsPage({ role }: { role: SessionViewer["role"] }) {
             <h2 className="text-xl font-semibold">{t.upcoming}</h2>
             {next ? (
               <>
-                <UpcomingSessionCard booking={next} viewer={viewer} highlight onCancel={onCancel} />
-                {later.map((b) => (
-                  <UpcomingSessionCard key={b.id} booking={b} viewer={viewer} onCancel={onCancel} />
+                <UpcomingSessionCard booking={next.booking} clientName={next.clientName} viewer={viewer} highlight onCancel={onCancel} />
+                {later.map((item) => (
+                  <UpcomingSessionCard key={item.booking.id} booking={item.booking} clientName={item.clientName} viewer={viewer} onCancel={onCancel} />
                 ))}
               </>
             ) : (

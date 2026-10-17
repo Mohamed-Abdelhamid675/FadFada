@@ -1,14 +1,12 @@
 import { User, type UserRole } from "./User";
 
-/** The plain shape saved to storage. */
+/** The plain shape saved to storage. Passwords are handled by the login system, never stored here. */
 export interface PatientRecord {
   id: string;
   email: string;
   fullName: string;
   nickname: string;
   anonymousMode: boolean;
-  /** One-way hash of the password (the password itself is never stored). The patient id is the salt. */
-  passwordHash: string;
   createdAt: string;
 }
 
@@ -21,7 +19,6 @@ export class Patient extends User {
     public readonly nickname: string,
     /** Anonymous mode shows a nickname instead of the real name, for privacy. */
     public readonly anonymousMode: boolean,
-    public readonly passwordHash: string,
   ) {
     super(id, email, createdAt);
   }
@@ -40,11 +37,11 @@ export class Patient extends User {
   }
 
   static create(input: Omit<PatientRecord, "createdAt">): Patient {
-    return new Patient(input.id, input.email, new Date(), input.fullName, input.nickname, input.anonymousMode, input.passwordHash);
+    return new Patient(input.id, input.email, new Date(), input.fullName, input.nickname, input.anonymousMode);
   }
 
   static fromRecord(r: PatientRecord): Patient {
-    return new Patient(r.id, r.email, new Date(r.createdAt), r.fullName, r.nickname, r.anonymousMode, r.passwordHash ?? "");
+    return new Patient(r.id, r.email, new Date(r.createdAt), r.fullName, r.nickname, r.anonymousMode);
   }
 
   toRecord(): PatientRecord {
@@ -54,7 +51,6 @@ export class Patient extends User {
       fullName: this.fullName,
       nickname: this.nickname,
       anonymousMode: this.anonymousMode,
-      passwordHash: this.passwordHash,
       createdAt: this.createdAt.toISOString(),
     };
   }

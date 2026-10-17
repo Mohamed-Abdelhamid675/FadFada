@@ -130,6 +130,9 @@ export const enPractitioner = {
       fileTooLarge: "This file is larger than 5 MB.",
       fileWrongType: "Please upload a JPG, PNG, WEBP or PDF file.",
       mustAccept: "Please confirm to continue.",
+      weakPassword: "Please choose a stronger password.",
+      confirmEmail: "Your account was created. Please confirm your email using the link we sent you, then sign in.",
+      unknown: "Something went wrong. Please try again.",
     },
   },
   practitionerDashboard: {
@@ -180,6 +183,7 @@ export const enPractitioner = {
     },
     credentialsTitle: "Licences and qualifications",
     documentsTitle: "Documents",
+    viewDocument: "View document",
     profileTitle: "Practice details",
     checksTitle: "Verification checks",
     markPassed: "Verified",

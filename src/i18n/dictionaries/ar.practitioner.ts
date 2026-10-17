@@ -130,6 +130,9 @@ export const arPractitioner: typeof enPractitioner = {
       fileTooLarge: "حجم هذا الملف يتجاوز ٥ ميجابايت.",
       fileWrongType: "يُرجى رفع ملف بصيغة JPG أو PNG أو WEBP أو PDF.",
       mustAccept: "يُرجى التأكيد للمتابعة.",
+      weakPassword: "يُرجى اختيار كلمة مرور أقوى.",
+      confirmEmail: "تم إنشاء حسابك. يُرجى تأكيد بريدك الإلكتروني من الرابط المرسل إليك، ثم تسجيل الدخول.",
+      unknown: "حدث خطأ ما. يُرجى المحاولة مرة أخرى.",
     },
   },
   practitionerDashboard: {
@@ -180,6 +183,7 @@ export const arPractitioner: typeof enPractitioner = {
     },
     credentialsTitle: "التراخيص والمؤهلات",
     documentsTitle: "المستندات",
+    viewDocument: "عرض المستند",
     profileTitle: "بيانات الممارسة",
     checksTitle: "خطوات التحقق",
     markPassed: "تم التحقق",

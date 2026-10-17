@@ -59,8 +59,8 @@ export function IntakeWizard() {
     return true;
   };
 
-  const submit = () => {
-    const outcome = services.intake.submit({
+  const submit = async () => {
+    const outcome = await services.intake.submit({
       patientId: patient.id,
       safety: safety as SafetyAnswers,
       concerns,

@@ -26,20 +26,21 @@ export function BookingWidget({ therapistId }: { therapistId: string }) {
   const [mode, setMode] = useState<SessionMode>("video");
   const [error, setError] = useState<DomainErrorCode | null>(null);
 
-  // Slots depend on "now" and on bookings saved in this browser, so we load them after the page opens.
+  // Slots depend on "now" and on existing bookings, so we load them after the page opens.
   useEffect(() => {
     if (!therapist) return;
-    const available = services.bookings.getAvailableSlots(therapist);
-    setSlots(available);
-    setDayKey(available[0] ? DateUtils.dayKey(available[0].start) : null);
+    void services.bookings.getAvailableSlots(therapist).then((available) => {
+      setSlots(available);
+      setDayKey(available[0] ? DateUtils.dayKey(available[0].start) : null);
+    });
   }, [therapist]);
 
   // Start with the session type the patient chose in the intake.
   useEffect(() => {
-    if (patient) {
-      const preferred = services.intake.findForPatient(patient.id)?.preferences.sessionMode;
-      if (preferred) setMode(preferred);
-    }
+    if (!patient) return;
+    void services.intake.findForPatient(patient.id).then((intake) => {
+      if (intake) setMode(intake.preferences.sessionMode);
+    });
   }, [patient]);
 
   const days = useMemo(() => {
@@ -53,10 +54,10 @@ export function BookingWidget({ therapistId }: { therapistId: string }) {
 
   if (!therapist) return null;
 
-  const confirm = () => {
+  const confirm = async () => {
     if (!slot) return;
     try {
-      services.bookings.book({ patient, therapistId, slotKey: slot.key, mode });
+      await services.bookings.book({ patient, therapistId, slotKey: slot.key, mode });
       router.push("/bookings?new=1");
     } catch (e) {
       if (e instanceof DomainError) setError(e.code);

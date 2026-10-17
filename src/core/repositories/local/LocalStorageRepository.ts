@@ -1,38 +1,34 @@
-import type { Repository } from "./Repository";
-
 /**
- * A repository that keeps records in the browser's localStorage.
+ * Keeps records in the browser's localStorage (the preview version, before Supabase is set up).
  * Subclasses only say how to turn an object into a plain record and back.
  *
- * This is for the mock version only: data lives in one browser and is never
- * sent anywhere. Real patient data will need a secure server database.
+ * Data stays in this one browser and is never sent anywhere.
  */
-export abstract class LocalStorageRepository<TEntity, TRecord> implements Repository<TEntity> {
+export abstract class LocalStorageRepository<TEntity, TRecord> {
   protected constructor(private readonly storageKey: string) {}
 
   protected abstract toRecord(entity: TEntity): TRecord;
   protected abstract fromRecord(record: TRecord): TEntity;
   protected abstract idOf(entity: TEntity): string;
 
-  findAll(): TEntity[] {
-    return Object.values(this.readAll()).map((r) => this.fromRecord(r));
+  async findAll(): Promise<TEntity[]> {
+    return this.all();
   }
 
-  findById(id: string): TEntity | undefined {
+  async findById(id: string): Promise<TEntity | undefined> {
     const record = this.readAll()[id];
     return record ? this.fromRecord(record) : undefined;
   }
 
-  save(entity: TEntity): void {
+  async save(entity: TEntity): Promise<void> {
     const all = this.readAll();
     all[this.idOf(entity)] = this.toRecord(entity);
     this.writeAll(all);
   }
 
-  delete(id: string): void {
-    const all = this.readAll();
-    delete all[id];
-    this.writeAll(all);
+  /** Every stored object, for subclasses to filter. */
+  protected all(): TEntity[] {
+    return Object.values(this.readAll()).map((r) => this.fromRecord(r));
   }
 
   private get storage(): Storage | null {

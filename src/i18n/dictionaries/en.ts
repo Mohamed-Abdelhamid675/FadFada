@@ -163,6 +163,9 @@ export const en = {
       invalidEmail: "Please enter a valid email address.",
       emailTaken: "An account with this email already exists.",
       passwordTooShort: "Your password must be at least 8 characters long.",
+      weakPassword: "Please choose a stronger password.",
+      confirmEmail: "Your account was created. Please confirm your email using the link we sent you, then sign in.",
+      unknown: "Something went wrong. Please try again.",
     },
   },
   intake: {

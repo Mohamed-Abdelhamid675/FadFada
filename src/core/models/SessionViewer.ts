@@ -1,4 +1,4 @@
-import type { BookingRepository } from "../repositories/BookingRepository";
+import type { BookingStore } from "../repositories/ports";
 import type { CallParticipant } from "./CallRecord";
 import type { Booking } from "./Booking";
 import type { Patient } from "./Patient";
@@ -16,7 +16,7 @@ export abstract class SessionViewer {
   abstract readonly appointmentsPath: string;
 
   abstract owns(booking: Booking): boolean;
-  abstract bookingsFrom(repo: BookingRepository): Booking[];
+  abstract bookingsFrom(store: BookingStore): Promise<Booking[]>;
 
   get historyPath(): string {
     return `${this.appointmentsPath}/history`;
@@ -47,8 +47,8 @@ class PatientViewer extends SessionViewer {
     return booking.patientId === this.patient.id;
   }
 
-  bookingsFrom(repo: BookingRepository): Booking[] {
-    return repo.findByPatient(this.patient.id);
+  bookingsFrom(store: BookingStore): Promise<Booking[]> {
+    return store.findByPatient(this.patient.id);
   }
 }
 
@@ -69,7 +69,7 @@ class PractitionerViewer extends SessionViewer {
   }
 
   /** Practitioners only have bookings once their profile is live. */
-  bookingsFrom(repo: BookingRepository): Booking[] {
-    return this.account.therapistProfileId ? repo.findByTherapist(this.account.therapistProfileId) : [];
+  async bookingsFrom(store: BookingStore): Promise<Booking[]> {
+    return this.account.therapistProfileId ? store.findByTherapist(this.account.therapistProfileId) : [];
   }
 }

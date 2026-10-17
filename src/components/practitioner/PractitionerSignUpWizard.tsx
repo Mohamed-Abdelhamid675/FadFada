@@ -51,7 +51,7 @@ export function PractitionerSignUpWizard() {
   };
 
   const next = async () => {
-    const stepErrors = services.onboarding.validateStep(step, draft);
+    const stepErrors = await services.onboarding.validateStep(step, draft);
     setErrors(stepErrors);
     if (Object.keys(stepErrors).length > 0) return;
 

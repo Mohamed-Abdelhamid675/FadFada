@@ -16,18 +16,21 @@ import { useCounterpart } from "./Counterpart";
  */
 export function UpcomingSessionCard({
   booking,
+  clientName,
   viewer,
   highlight = false,
   onCancel,
 }: {
   booking: Booking;
+  /** Shown to practitioners. */
+  clientName: string;
   viewer: SessionViewer;
   highlight?: boolean;
   onCancel?: (b: Booking) => void;
 }) {
   const tr = useTranslator();
   const t = tr.t.bookings;
-  const other = useCounterpart(booking, viewer);
+  const other = useCounterpart(booking, viewer, clientName);
   const joinable = booking.isJoinable();
 
   return (

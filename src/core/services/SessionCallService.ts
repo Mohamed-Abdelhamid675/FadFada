@@ -2,14 +2,18 @@ import { DomainError } from "../errors/DomainError";
 import type { Booking } from "../models/Booking";
 import { CallRecord } from "../models/CallRecord";
 import type { SessionViewer } from "../models/SessionViewer";
-import type { BookingRepository } from "../repositories/BookingRepository";
-import type { CallRepository } from "../repositories/CallRepository";
-import type { PatientRepository } from "../repositories/PatientRepository";
+import type { BookingStore, CallStore, PatientStore } from "../repositories/ports";
 import { IdGenerator } from "@/lib/utils/IdGenerator";
 
-/** A past session together with the calls that were held for it. */
-export interface SessionHistoryEntry {
+/** A session as shown in a list: the booking plus the client's name (for practitioners). */
+export interface SessionListItem {
   booking: Booking;
+  /** The client's name as practitioners see it (their nickname in anonymous mode). */
+  clientName: string;
+}
+
+/** A past session together with the calls that were held for it. */
+export interface SessionHistoryEntry extends SessionListItem {
   calls: CallRecord[];
   totalMinutes: number;
 }
@@ -21,52 +25,53 @@ export interface SessionHistoryEntry {
  */
 export class SessionCallService {
   constructor(
-    private readonly bookings: BookingRepository,
-    private readonly calls: CallRepository,
-    private readonly patients: PatientRepository,
+    private readonly bookings: BookingStore,
+    private readonly calls: CallStore,
+    private readonly patients: PatientStore,
   ) {}
 
   /** The booking, if it belongs to this viewer. */
-  getBooking(bookingId: string, viewer: SessionViewer): Booking | undefined {
-    const booking = this.bookings.findById(bookingId);
+  async getBooking(bookingId: string, viewer: SessionViewer): Promise<Booking | undefined> {
+    const booking = await this.bookings.findById(bookingId);
     return booking && viewer.owns(booking) ? booking : undefined;
   }
 
   /** Sessions still to come (or happening now), soonest first. */
-  upcomingFor(viewer: SessionViewer, now = new Date()): Booking[] {
-    return viewer
-      .bookingsFrom(this.bookings)
+  async upcomingFor(viewer: SessionViewer, now = new Date()): Promise<SessionListItem[]> {
+    const bookings = (await viewer.bookingsFrom(this.bookings))
       .filter((b) => b.isUpcoming(now))
       .sort((a, b) => a.slot.start.getTime() - b.slot.start.getTime());
+    return this.withClientNames(bookings);
   }
 
   /** Past sessions (completed, missed, cancelled) with their calls, newest first. */
-  historyFor(viewer: SessionViewer, now = new Date()): SessionHistoryEntry[] {
-    return viewer
-      .bookingsFrom(this.bookings)
+  async historyFor(viewer: SessionViewer, now = new Date()): Promise<SessionHistoryEntry[]> {
+    const bookings = (await viewer.bookingsFrom(this.bookings))
       .filter((b) => !b.isUpcoming(now))
-      .sort((a, b) => b.slot.start.getTime() - a.slot.start.getTime())
-      .map((booking) => {
-        const calls = this.calls.findByBooking(booking.id);
-        return { booking, calls, totalMinutes: calls.reduce((sum, c) => sum + c.durationMinutes(now), 0) };
-      });
+      .sort((a, b) => b.slot.start.getTime() - a.slot.start.getTime());
+    const items = await this.withClientNames(bookings);
+    return Promise.all(
+      items.map(async (item) => {
+        const calls = await this.calls.findByBooking(item.booking.id);
+        return { ...item, calls, totalMinutes: calls.reduce((sum, c) => sum + c.durationMinutes(now), 0) };
+      }),
+    );
   }
 
-  /** The client's name as the practitioner should see it (their nickname if they chose anonymous mode). */
-  clientNameFor(booking: Booking): string {
-    return this.patients.findById(booking.patientId)?.displayName() ?? "";
+  async clientNameFor(booking: Booking): Promise<string> {
+    return (await this.patients.findById(booking.patientId))?.displayName() ?? "";
   }
 
   /**
    * Opens a call for a booked session, or re-joins the one already open.
    * `allowOutsideWindow` is a preview shortcut so testers can try a call at any time.
    */
-  startCall(bookingId: string, viewer: SessionViewer, allowOutsideWindow = false): CallRecord {
-    const booking = this.getBooking(bookingId, viewer);
+  async startCall(bookingId: string, viewer: SessionViewer, allowOutsideWindow = false): Promise<CallRecord> {
+    const booking = await this.getBooking(bookingId, viewer);
     if (!booking || !booking.isActive()) throw new DomainError("callNotAllowed");
     if (!allowOutsideWindow && !booking.isJoinable()) throw new DomainError("callNotAllowed");
 
-    const open = this.calls.findByBooking(bookingId).find((c) => c.isOngoing());
+    const open = (await this.calls.findByBooking(bookingId)).find((c) => c.isOngoing());
     if (open) return open;
 
     const call = CallRecord.start({
@@ -76,22 +81,31 @@ export class SessionCallService {
       therapistId: booking.therapistId,
       mode: booking.mode,
     });
-    this.calls.save(call);
+    await this.calls.save(call);
     return call;
   }
 
   /** Ends the call and marks the session as completed. */
-  endCall(callId: string, viewer: SessionViewer): CallRecord {
-    const call = this.calls.findById(callId);
+  async endCall(callId: string, viewer: SessionViewer): Promise<CallRecord> {
+    const call = await this.calls.findById(callId);
     if (!call) throw new DomainError("callNotAllowed");
     call.end(viewer.role);
-    this.calls.save(call);
+    await this.calls.save(call);
 
-    const booking = this.bookings.findById(call.bookingId);
+    const booking = await this.bookings.findById(call.bookingId);
     if (booking?.isActive()) {
       booking.complete();
-      this.bookings.save(booking);
+      await this.bookings.save(booking);
     }
     return call;
+  }
+
+  /** Looks up each client's name once, however many sessions they have. */
+  private async withClientNames(bookings: Booking[]): Promise<SessionListItem[]> {
+    const names = new Map<string, string>();
+    for (const id of new Set(bookings.map((b) => b.patientId))) {
+      names.set(id, (await this.patients.findById(id))?.displayName() ?? "");
+    }
+    return bookings.map((booking) => ({ booking, clientName: names.get(booking.patientId) ?? "" }));
   }
 }

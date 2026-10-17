@@ -3,7 +3,7 @@ import { Booking } from "../models/Booking";
 import type { Patient } from "../models/Patient";
 import type { Therapist } from "../models/Therapist";
 import { TimeSlot } from "../models/TimeSlot";
-import type { BookingRepository } from "../repositories/BookingRepository";
+import type { BookingStore } from "../repositories/ports";
 import type { SessionMode } from "../types";
 import { DateUtils } from "@/lib/utils/DateUtils";
 import { IdGenerator } from "@/lib/utils/IdGenerator";
@@ -23,14 +23,14 @@ export class BookingService {
   static readonly MIN_NOTICE_HOURS = 12;
 
   constructor(
-    private readonly bookings: BookingRepository,
+    private readonly bookings: BookingStore,
     private readonly therapists: TherapistSearchService,
   ) {}
 
   /** Free slots for the next two weeks, based on the therapist's weekly hours. */
-  getAvailableSlots(therapist: Therapist, now = new Date()): TimeSlot[] {
+  async getAvailableSlots(therapist: Therapist, now = new Date()): Promise<TimeSlot[]> {
     const earliest = new Date(now.getTime() + BookingService.MIN_NOTICE_HOURS * 3_600_000);
-    const taken = this.bookings.findActiveByTherapist(therapist.id).map((b) => b.slot);
+    const taken = await this.bookings.takenSlots(therapist.id);
     const slots: TimeSlot[] = [];
 
     for (let offset = 0; offset <= BookingService.BOOKING_WINDOW_DAYS; offset++) {
@@ -45,12 +45,12 @@ export class BookingService {
     return slots;
   }
 
-  book(input: BookInput): Booking {
+  async book(input: BookInput): Promise<Booking> {
     if (!input.patient) throw new DomainError("notSignedIn");
     const therapist = this.therapists.getById(input.therapistId);
     if (!therapist) throw new DomainError("therapistNotFound");
 
-    const slot = this.getAvailableSlots(therapist).find((s) => s.key === input.slotKey);
+    const slot = (await this.getAvailableSlots(therapist)).find((s) => s.key === input.slotKey);
     if (!slot) throw new DomainError("slotTaken");
 
     const booking = Booking.create({
@@ -62,23 +62,16 @@ export class BookingService {
       mode: input.mode,
       priceEGP: therapist.priceEGP,
     });
-    this.bookings.save(booking);
+    await this.bookings.save(booking);
     return booking;
   }
 
-  /** A patient's bookings, soonest first. */
-  listForPatient(patientId: string): Booking[] {
-    return this.bookings
-      .findByPatient(patientId)
-      .sort((a, b) => a.slot.start.getTime() - b.slot.start.getTime());
-  }
-
-  cancel(bookingId: string, patientId: string): void {
-    const booking = this.bookings.findById(bookingId);
+  async cancel(bookingId: string, patientId: string): Promise<void> {
+    const booking = await this.bookings.findById(bookingId);
     if (!booking || booking.patientId !== patientId || !booking.canCancel()) {
       throw new DomainError("cannotCancel");
     }
     booking.cancel();
-    this.bookings.save(booking);
+    await this.bookings.save(booking);
   }
 }

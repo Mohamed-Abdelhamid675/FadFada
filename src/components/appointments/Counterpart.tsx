@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils/cn";
 import { TherapistAvatar } from "../therapists/TherapistAvatar";
 
 /** "The other person" in a session: the therapist for a client, the client for a practitioner. */
-export function useCounterpart(booking: Booking, viewer: SessionViewer) {
+export function useCounterpart(booking: Booking, viewer: SessionViewer, clientName: string) {
   const tr = useTranslator();
   if (viewer.role === "patient") {
     const therapist = services.therapists.getById(booking.therapistId);
@@ -18,11 +18,10 @@ export function useCounterpart(booking: Booking, viewer: SessionViewer) {
       avatar: therapist ? <TherapistAvatar therapist={therapist} tr={tr} /> : null,
     };
   }
-  const name = services.calls.clientNameFor(booking);
   return {
-    name,
-    label: tr.format(tr.t.bookings.client, { name }),
-    avatar: <InitialAvatar name={name} />,
+    name: clientName,
+    label: tr.format(tr.t.bookings.client, { name: clientName }),
+    avatar: <InitialAvatar name={clientName} />,
   };
 }
 

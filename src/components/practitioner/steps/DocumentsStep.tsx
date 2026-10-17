@@ -23,7 +23,9 @@ export function DocumentsStep({ draft, update, errorFor }: StepProps) {
     const problem = services.onboarding.checkFile(file);
     setFileErrors((e) => ({ ...e, [doc]: problem ?? undefined }));
     if (problem) return;
+    // Keep the file itself (uploaded on submit) and its details (shown here).
     update({
+      files: { ...draft.files, [doc]: file },
       documents: {
         ...draft.documents,
         [doc]: { name: file.name, size: file.size, type: file.type, uploadedAt: new Date().toISOString() },

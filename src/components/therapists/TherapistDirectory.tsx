@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { services } from "@/core/container";
+import type { IntakeAnswers } from "@/core/models/IntakeAnswers";
 import type { TherapistMatch } from "@/core/services/MatchingService";
 import { EMPTY_FILTERS, type TherapistFilters as Filters } from "@/core/services/TherapistSearchService";
 import { useCurrentPatient } from "@/hooks/useCurrentPatient";
@@ -24,7 +25,11 @@ export function TherapistDirectory() {
   const { patient, ready } = useCurrentPatient();
   const [filters, setFilters] = useState<Filters>(() => initialFilters(params.get("kind")));
 
-  const intake = useMemo(() => (patient ? services.intake.findForPatient(patient.id) : undefined), [patient]);
+  const [intake, setIntake] = useState<IntakeAnswers | undefined>(undefined);
+
+  useEffect(() => {
+    if (patient) void services.intake.findForPatient(patient.id).then(setIntake);
+  }, [patient]);
 
   // With intake answers: rank by match. Without: plain search, best trusted first.
   const results: TherapistMatch[] = useMemo(() => {

@@ -4,6 +4,7 @@ import { DemoDataLoader } from "@/components/demo/DemoDataLoader";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { ConfirmProvider } from "@/components/ui/ConfirmDialog";
+import { SessionProvider } from "@/hooks/useCurrentPatient";
 import { APP_CONFIG } from "@/config/app";
 import { LocaleProvider } from "@/i18n/LocaleProvider";
 import { getTranslator } from "@/i18n/server";
@@ -29,12 +30,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={translator.locale} dir={translator.dir}>
       <body className={`${plexArabic.variable} font-sans antialiased`}>
         <LocaleProvider locale={translator.locale}>
-          <ConfirmProvider>
-            <DemoDataLoader />
-            <Header />
-            <main className="mx-auto max-w-6xl px-5 py-10 sm:px-6">{children}</main>
-            <Footer translator={translator} />
-          </ConfirmProvider>
+          <SessionProvider>
+            <ConfirmProvider>
+              <DemoDataLoader />
+              <Header />
+              <main className="mx-auto max-w-6xl px-5 py-10 sm:px-6">{children}</main>
+              <Footer translator={translator} />
+            </ConfirmProvider>
+          </SessionProvider>
         </LocaleProvider>
       </body>
     </html>

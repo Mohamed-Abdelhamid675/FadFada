@@ -19,8 +19,8 @@ const STATUS_TONE: Record<BookingStatus, "success" | "warning" | "neutral" | "da
 export function SessionHistoryItem({ entry, viewer }: { entry: SessionHistoryEntry; viewer: SessionViewer }) {
   const tr = useTranslator();
   const t = tr.t.bookings;
-  const { booking, calls, totalMinutes } = entry;
-  const other = useCounterpart(booking, viewer);
+  const { booking, calls, totalMinutes, clientName } = entry;
+  const other = useCounterpart(booking, viewer, clientName);
   const status = booking.displayStatus();
 
   return (

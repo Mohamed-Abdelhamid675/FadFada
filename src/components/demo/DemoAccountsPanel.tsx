@@ -29,9 +29,12 @@ export function DemoAccountsPanel({ onUse }: { onUse: (email: string, password: 
   const reset = async () => {
     const ok = await confirm({ title: t.resetTitle, message: t.resetConfirm, confirmLabel: t.resetYes, cancelLabel: t.keep, tone: "danger" });
     if (!ok) return;
-    await services.demo.reset();
+    await services.demo?.reset();
     setResetDone(true);
   };
+
+  // Test accounts exist only in preview mode, not with the real database.
+  if (!services.demo) return null;
 
   return (
     <div className="mx-auto mt-6 max-w-md rounded-3xl border border-dashed border-brand-300 bg-brand-50/60 p-6">

@@ -15,7 +15,9 @@ export function ApplicationList() {
   const t = tr.t.adminReview;
   const [applications, setApplications] = useState<PractitionerApplication[] | null>(null);
 
-  useEffect(() => setApplications(services.review.list()), []);
+  useEffect(() => {
+    void services.review.list().then(setApplications);
+  }, []);
   if (!applications) return null;
 
   return (

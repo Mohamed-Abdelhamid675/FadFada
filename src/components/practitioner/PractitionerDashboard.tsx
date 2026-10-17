@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useState } from "react";
+import type { PractitionerApplication } from "@/core/models/PractitionerApplication";
 import { services } from "@/core/container";
 import { useSession } from "@/hooks/useCurrentPatient";
 import { useTranslator } from "@/i18n/LocaleProvider";
@@ -15,12 +16,14 @@ export function PractitionerDashboard() {
   const tr = useTranslator();
   const t = tr.t.practitionerDashboard;
   const { practitioner, ready } = useSession();
-  const application = useMemo(
-    () => (practitioner ? services.onboarding.findForPractitioner(practitioner.id) : undefined),
-    [practitioner],
-  );
+  const [application, setApplication] = useState<PractitionerApplication | null | undefined>(undefined);
 
-  if (!ready) return null;
+  useEffect(() => {
+    if (!practitioner) return;
+    void services.onboarding.findForPractitioner(practitioner.id).then((found) => setApplication(found ?? null));
+  }, [practitioner]);
+
+  if (!ready || (practitioner && application === undefined)) return null;
   if (!practitioner || !application) {
     return (
       <Card className="mx-auto max-w-lg text-center">

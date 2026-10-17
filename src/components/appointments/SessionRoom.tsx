@@ -32,17 +32,22 @@ export function SessionRoom({ bookingId, testMode }: { bookingId: string; testMo
   const [now, setNow] = useState(() => new Date());
   const [muted, setMuted] = useState(false);
   const [cameraOn, setCameraOn] = useState(true);
+  const [clientName, setClientName] = useState("");
 
   // Open (or re-open) the call once we know who is signed in.
   useEffect(() => {
     if (!viewer) return;
-    try {
-      setBooking(services.calls.getBooking(bookingId, viewer) ?? null);
-      setCall(services.calls.startCall(bookingId, viewer, testMode));
-    } catch (e) {
-      if (e instanceof DomainError) setError(e.code);
-      else throw e;
-    }
+    void (async () => {
+      try {
+        const found = (await services.calls.getBooking(bookingId, viewer)) ?? null;
+        setBooking(found);
+        if (found) setClientName(await services.calls.clientNameFor(found));
+        setCall(await services.calls.startCall(bookingId, viewer, testMode));
+      } catch (e) {
+        if (e instanceof DomainError) setError(e.code);
+        else throw e;
+      }
+    })();
   }, [viewer, bookingId, testMode]);
 
   // Tick every second for the timer.
@@ -66,7 +71,7 @@ export function SessionRoom({ bookingId, testMode }: { bookingId: string; testMo
 
   // The other person in the call, and how to show them.
   const therapist = services.therapists.getById(booking.therapistId);
-  const otherName = viewer.role === "patient" ? (therapist?.displayName(tr.locale) ?? "") : services.calls.clientNameFor(booking);
+  const otherName = viewer.role === "patient" ? (therapist?.displayName(tr.locale) ?? "") : clientName;
   const otherAvatar =
     viewer.role === "patient" && therapist ? <TherapistAvatar therapist={therapist} tr={tr} large /> : <InitialAvatar name={otherName} large />;
   const myName = patient?.displayName() ?? practitioner?.displayName() ?? "";
@@ -77,7 +82,7 @@ export function SessionRoom({ bookingId, testMode }: { bookingId: string; testMo
   const end = async () => {
     const ok = await confirm({ title: t.endConfirmTitle, message: t.endConfirm, confirmLabel: t.end, cancelLabel: t.stay, tone: "danger" });
     if (!ok) return;
-    services.calls.endCall(call.id, viewer);
+    await services.calls.endCall(call.id, viewer);
     router.push(`${viewer.appointmentsPath}?ended=1`);
   };
 

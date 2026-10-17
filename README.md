@@ -54,6 +54,39 @@ While `npm run dev` is running, any file you save updates the page in the browse
 To start over with no accounts or bookings, open your browser's developer tools
 (F12) â†’ Application â†’ Local Storage â†’ `http://localhost:3000` â†’ Clear.
 
+## Connecting the real database (Supabase)
+
+Without settings, the app runs in **preview mode**: data stays in your browser and test accounts
+are added for you. With Supabase settings, accounts, bookings, call history and provider documents
+are saved in a real database, with secure logins.
+
+1. **Create the project:** on supabase.com, create a project (region closest to Egypt, e.g. Frankfurt).
+2. **Create the tables:** in Supabase open **SQL Editor -> New query**, paste everything from
+   `supabase/migrations/0001_init.sql`, and press **Run**. This creates the tables, the security
+   rules (each person sees only their own data) and the private bucket for provider documents.
+3. **For testing, turn off email confirmation:** **Authentication -> Sign In / Providers -> Email**,
+   switch off **Confirm email**. (Turn it back on before launch.)
+4. **Add the keys:** in **Project Settings -> API**, copy the **Project URL** and the
+   **anon / publishable key** into `healthcare-app/.env.local`:
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+   ```
+   Never put the **service_role / secret** key here or anywhere in the app.
+5. **Restart the app** (Ctrl + C, then `npm run dev`). Test accounts disappear; sign up for real.
+6. **Make yourself a reviewer:** after signing up, run this in the SQL Editor (with your email) to open
+   `/admin/applications`:
+   ```sql
+   update public.profiles set role = 'admin' where email = 'you@example.com';
+   ```
+7. **Link an approved practitioner to a public profile** (until profiles are created in the app):
+   ```sql
+   update public.profiles set therapist_profile_id = 'th-nour' where email = 'doctor@example.com';
+   ```
+
+Where the data lives in the code: `src/core/repositories/supabase/` (database) and
+`src/core/repositories/local/` (preview). `src/core/container.ts` picks one based on `.env.local`.
+
 ## How the code is organized
 
 The code follows object-oriented design: each idea in the product is a class,
