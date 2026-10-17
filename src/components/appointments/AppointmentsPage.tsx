@@ -8,6 +8,7 @@ import type { SessionHistoryEntry } from "@/core/services/SessionCallService";
 import { useCurrentPatient } from "@/hooks/useCurrentPatient";
 import { useTranslator } from "@/i18n/LocaleProvider";
 import { ButtonLink } from "../ui/Button";
+import { useConfirm } from "../ui/ConfirmDialog";
 import { Card } from "../ui/Card";
 import { PageHeader } from "../ui/PageHeader";
 import { SessionHistoryItem } from "./SessionHistoryItem";
@@ -19,6 +20,7 @@ export function AppointmentsPage() {
   const t = tr.t.bookings;
   const params = useSearchParams();
   const { patient, ready } = useCurrentPatient();
+  const confirm = useConfirm();
   const [upcoming, setUpcoming] = useState<Booking[]>([]);
   const [history, setHistory] = useState<SessionHistoryEntry[]>([]);
 
@@ -40,8 +42,16 @@ export function AppointmentsPage() {
     );
   }
 
-  const cancel = (booking: Booking) => {
-    if (!window.confirm(t.cancelConfirm)) return;
+  const cancel = async (booking: Booking) => {
+    const therapist = services.therapists.getById(booking.therapistId);
+    const ok = await confirm({
+      title: t.cancelConfirmTitle,
+      message: tr.format(t.cancelConfirm, { name: therapist?.displayName(tr.locale) ?? "", date: tr.date(booking.slot.start) }),
+      confirmLabel: t.cancelYes,
+      cancelLabel: t.keep,
+      tone: "danger",
+    });
+    if (!ok) return;
     services.bookings.cancel(booking.id, patient.id);
     reload();
   };

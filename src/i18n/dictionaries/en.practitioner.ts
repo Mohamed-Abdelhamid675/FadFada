@@ -197,6 +197,9 @@ export const enPractitioner = {
     intro: "Preview only. Every test account uses this password:",
     use: "Use",
     reset: "Reset all test data",
+    resetTitle: "Reset test data?",
+    resetYes: "Reset",
+    keep: "Keep my data",
     resetConfirm: "This deletes every account, booking and application saved in this browser, then restores the test accounts. Continue?",
     resetDone: "Test data has been reset.",
     accounts: {

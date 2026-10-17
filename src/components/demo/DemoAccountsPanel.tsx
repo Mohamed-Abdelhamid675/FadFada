@@ -4,6 +4,7 @@ import { useState } from "react";
 import { services } from "@/core/container";
 import { DEMO_PASSWORD, DEMO_PATIENT, DEMO_PRACTITIONERS } from "@/data/demoAccounts";
 import { useTranslator } from "@/i18n/LocaleProvider";
+import { useConfirm } from "../ui/ConfirmDialog";
 
 type DemoLabel = "patient" | "pending" | "progress" | "info" | "approved";
 
@@ -21,10 +22,12 @@ export function DemoAccountsPanel({ onUse }: { onUse: (email: string, password: 
   const tr = useTranslator();
   const t = tr.t.demo;
   const [resetDone, setResetDone] = useState(false);
+  const confirm = useConfirm();
   const accounts = [DEMO_PATIENT, ...DEMO_PRACTITIONERS].map((a) => ({ id: a.id, email: a.email }));
 
   const reset = async () => {
-    if (!window.confirm(t.resetConfirm)) return;
+    const ok = await confirm({ title: t.resetTitle, message: t.resetConfirm, confirmLabel: t.resetYes, cancelLabel: t.keep, tone: "danger" });
+    if (!ok) return;
     await services.demo.reset();
     setResetDone(true);
   };

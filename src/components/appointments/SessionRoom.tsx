@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils/cn";
 import { TherapistAvatar } from "../therapists/TherapistAvatar";
 import { Button, ButtonLink } from "../ui/Button";
 import { Card } from "../ui/Card";
+import { useConfirm } from "../ui/ConfirmDialog";
 
 /**
  * A placeholder session room. It has no real audio or video yet (that comes with the
@@ -22,6 +23,7 @@ export function SessionRoom({ bookingId, testMode }: { bookingId: string; testMo
   const t = tr.t.room;
   const router = useRouter();
   const { patient, ready } = useCurrentPatient();
+  const confirm = useConfirm();
   const [booking, setBooking] = useState<Booking | null>(null);
   const [call, setCall] = useState<CallRecord | null>(null);
   const [error, setError] = useState<DomainErrorCode | null>(null);
@@ -65,8 +67,9 @@ export function SessionRoom({ bookingId, testMode }: { bookingId: string; testMo
   const clock = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
   const isAudio = booking.mode === "audio";
 
-  const end = () => {
-    if (!window.confirm(t.endConfirm)) return;
+  const end = async () => {
+    const ok = await confirm({ title: t.endConfirmTitle, message: t.endConfirm, confirmLabel: t.end, cancelLabel: t.stay, tone: "danger" });
+    if (!ok) return;
     services.calls.endCall(call.id, "patient");
     router.push("/bookings?ended=1");
   };

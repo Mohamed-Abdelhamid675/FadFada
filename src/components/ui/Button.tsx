@@ -28,7 +28,7 @@ interface StyleProps {
   size?: Size;
 }
 
-export function Button({ variant = "primary", size = "md", className, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & StyleProps) {
+export function Button({ variant = "primary", size = "md", className, ...props }: React.ComponentProps<"button"> & StyleProps) {
   return <button className={cn(BASE, VARIANTS[variant], SIZES[size], className)} {...props} />;
 }
 
