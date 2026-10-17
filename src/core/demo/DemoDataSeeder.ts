@@ -21,7 +21,7 @@ import type { SessionStore } from "../services/SessionStore";
  */
 export class DemoDataSeeder {
   /** Bump this when the demo data changes, so browsers pick up the new version. */
-  private static readonly VERSION = "2";
+  private static readonly VERSION = "3";
   private static readonly MARKER_KEY = "hc.demo.version";
 
   constructor(
@@ -65,12 +65,13 @@ export class DemoDataSeeder {
       if (this.practitioners.findByEmail(demo.email)) continue;
       await this.seedPractitioner(demo);
     }
-    if (this.bookings.findByPatient(DEMO_PATIENT.id).length === 0) this.seedAppointments();
+    this.seedAppointments();
   }
 
   /** Past and upcoming sessions for the test client, with call history for the completed ones. */
   private seedAppointments(): void {
     for (const a of DEMO_APPOINTMENTS) {
+      if (this.bookings.findById(a.id)) continue; // already added earlier
       const therapist = therapistRecords.find((t) => t.id === a.therapistId)!;
       const start = DateUtils.atHour(DateUtils.addDays(new Date(), a.daysFromNow), a.hour);
       this.bookings.save(

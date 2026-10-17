@@ -14,6 +14,9 @@ import { PageHeader } from "../ui/PageHeader";
 import { SessionHistoryItem } from "./SessionHistoryItem";
 import { UpcomingSessionCard } from "./UpcomingSessionCard";
 
+/** How many past sessions to show here; the rest are on the full history page. */
+const HISTORY_PREVIEW = 5;
+
 /** The client's "My appointments" page: next session, other upcoming sessions, and the history of past sessions and calls. */
 export function AppointmentsPage() {
   const tr = useTranslator();
@@ -106,11 +109,20 @@ export function AppointmentsPage() {
         {history.length === 0 ? (
           <Card className="text-center text-muted">{t.noHistory}</Card>
         ) : (
-          <ul className="space-y-3">
-            {history.map((entry) => (
-              <SessionHistoryItem key={entry.booking.id} entry={entry} />
-            ))}
-          </ul>
+          <>
+            <ul className="space-y-3">
+              {history.slice(0, HISTORY_PREVIEW).map((entry) => (
+                <SessionHistoryItem key={entry.booking.id} entry={entry} />
+              ))}
+            </ul>
+            {history.length > HISTORY_PREVIEW && (
+              <div className="text-center">
+                <ButtonLink href="/bookings/history" variant="secondary">
+                  {tr.format(t.viewAll, { n: history.length })}
+                </ButtonLink>
+              </div>
+            )}
+          </>
         )}
       </section>
     </div>

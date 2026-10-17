@@ -147,6 +147,9 @@ export interface DemoAppointment {
 }
 
 export const DEMO_APPOINTMENTS: DemoAppointment[] = [
+  { id: "bkg_demo_0a", therapistId: "th-salma", daysFromNow: -42, hour: 17, status: "completed", mode: "video", callMinutes: [46] },
+  { id: "bkg_demo_0b", therapistId: "th-salma", daysFromNow: -35, hour: 17, status: "completed", mode: "video", callMinutes: [50] },
+  { id: "bkg_demo_0c", therapistId: "th-nour", daysFromNow: -28, hour: 18, status: "missed", mode: "video", callMinutes: [] },
   { id: "bkg_demo_1", therapistId: "th-nour", daysFromNow: -21, hour: 18, status: "completed", mode: "video", callMinutes: [50] },
   { id: "bkg_demo_2", therapistId: "th-nour", daysFromNow: -14, hour: 18, status: "completed", mode: "video", callMinutes: [12, 37] },
   { id: "bkg_demo_3", therapistId: "th-mariam", daysFromNow: -9, hour: 11, status: "missed", mode: "audio", callMinutes: [] },
