@@ -1,12 +1,16 @@
 import { therapistRecords } from "@/data/therapists.mock";
+import { ApplicationRepository } from "./repositories/ApplicationRepository";
 import { BookingRepository } from "./repositories/BookingRepository";
 import { IntakeRepository } from "./repositories/IntakeRepository";
 import { PatientRepository } from "./repositories/PatientRepository";
+import { PractitionerRepository } from "./repositories/PractitionerRepository";
 import { TherapistRepository } from "./repositories/TherapistRepository";
+import { ApplicationReviewService } from "./services/ApplicationReviewService";
 import { AuthService } from "./services/AuthService";
 import { BookingService } from "./services/BookingService";
 import { IntakeService } from "./services/IntakeService";
 import { MatchingService } from "./services/MatchingService";
+import { PractitionerOnboardingService } from "./services/PractitionerOnboardingService";
 import { SessionStore } from "./services/SessionStore";
 import { TherapistSearchService } from "./services/TherapistSearchService";
 
@@ -23,15 +27,20 @@ class ServiceContainer {
   readonly therapists: TherapistSearchService;
   readonly matching: MatchingService;
   readonly bookings: BookingService;
+  readonly onboarding: PractitionerOnboardingService;
+  readonly review: ApplicationReviewService;
 
   private constructor() {
-    const therapistRepo = new TherapistRepository(therapistRecords);
+    const practitionerRepo = new PractitionerRepository();
+    const applicationRepo = new ApplicationRepository();
 
-    this.auth = new AuthService(new PatientRepository(), new SessionStore());
+    this.auth = new AuthService(new PatientRepository(), practitionerRepo, new SessionStore());
     this.intake = new IntakeService(new IntakeRepository());
-    this.therapists = new TherapistSearchService(therapistRepo);
+    this.therapists = new TherapistSearchService(new TherapistRepository(therapistRecords));
     this.matching = new MatchingService();
     this.bookings = new BookingService(new BookingRepository(), this.therapists);
+    this.onboarding = new PractitionerOnboardingService(this.auth, applicationRepo);
+    this.review = new ApplicationReviewService(applicationRepo, practitionerRepo);
   }
 
   static get(): ServiceContainer {

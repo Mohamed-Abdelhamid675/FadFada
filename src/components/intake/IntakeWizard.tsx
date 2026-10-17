@@ -45,7 +45,7 @@ export function IntakeWizard() {
     return (
       <Card className="mx-auto max-w-lg text-center">
         <p className="mb-4">{t.needAccount}</p>
-        <ButtonLink href="/signup">{tr.t.nav.getStarted}</ButtonLink>
+        <ButtonLink href="/signup/patient">{tr.t.nav.getStarted}</ButtonLink>
       </Card>
     );
   }

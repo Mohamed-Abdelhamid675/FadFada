@@ -1,3 +1,4 @@
+import { arPractitioner } from "./ar.practitioner";
 import type { Dictionary } from "./en";
 
 /**
@@ -6,6 +7,7 @@ import type { Dictionary } from "./en";
  * reviewed by a qualified professional before launch.
  */
 export const ar: Dictionary = {
+  ...arPractitioner,
   nav: {
     home: "الرئيسية",
     therapists: "ابحث عن معالج",
@@ -14,6 +16,8 @@ export const ar: Dictionary = {
     about: "من نحن",
     signIn: "تسجيل الدخول",
     getStarted: "ابدأ الآن",
+    myApplication: "طلبي",
+    adminReview: "مراجعة الطلبات",
     myBookings: "جلساتي",
     myPreferences: "تفضيلات الرعاية",
     signOut: "تسجيل الخروج",
@@ -128,7 +132,8 @@ export const ar: Dictionary = {
       "بطاقة رقم قومي للتحقق من الهوية",
       "الالتزام بمعاييرنا المهنية ومعايير السلامة",
     ],
-    soon: "سيُفتح باب التقديم قريبًا. نشكر لك اهتمامك.",
+    soon: "هل أنت مستعد للانضمام؟ يستغرق التقديم نحو ١٠ دقائق، ويراجعه فريقنا خلال أيام عمل قليلة.",
+    apply: "التقديم كمتخصص",
   },
   signIn: {
     title: "مرحبًا بعودتك",

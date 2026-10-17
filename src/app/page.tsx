@@ -13,7 +13,7 @@ export default async function HomePage() {
   const offers = [
     { key: "therapy", href: "/therapists?kind=therapist", icon: <HeartIcon />, tint: "bg-brand-50 text-brand-700", ...t.entries.therapy },
     { key: "coaching", href: "/therapists?kind=coach", icon: <ChartIcon />, tint: "bg-sand-100 text-sand-700", ...t.entries.coaching },
-    { key: "wellbeing", href: "/signup", icon: <ChatIcon />, tint: "bg-sky-50 text-sky-700", ...t.entries.wellbeing },
+    { key: "wellbeing", href: "/signup/patient", icon: <ChatIcon />, tint: "bg-sky-50 text-sky-700", ...t.entries.wellbeing },
   ];
   const steps = [
     { icon: <ChatIcon />, ...t.steps.assess },

@@ -12,6 +12,13 @@ It is Arabic first (right-to-left, professional Modern Standard Arabic), with En
   About us, language switch, Sign in / Get started, an account menu, and a mobile menu.
 - **Information pages**: How it works, About us, For therapists.
 - **Sign up and sign in**, including anonymous mode (a nickname instead of your real name).
+  Sign-up starts by choosing **client** or **professional**.
+- **Professional applications** (`/signup/provider`): psychiatrists, psychotherapists and coaches
+  apply in six steps. Required licences and documents depend on the profession
+  (`src/core/policies/PractitionerPolicy.ts`), and the national ID number is checked automatically
+  (`src/core/models/EgyptianNationalId.ts`). Applicants follow their verification at `/practitioner`.
+- **Team review** (`/admin/applications`, preview only): verify each check (identity, Ministry of Health
+  licence, Medical Syndicate, qualification, interview), then approve, request information or reject.
 - **Intake questions**: a safety screen first, then concerns, goals and preferences.
   Answering "yes" on the safety screen shows crisis numbers instead of a booking page.
 - **Therapist search** with filters, and **matching** from your intake answers.

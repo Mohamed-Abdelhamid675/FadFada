@@ -62,6 +62,11 @@ export class Translator {
     return new Intl.DateTimeFormat(this.intlLocale, { weekday: "long", day: "numeric", month: "long" }).format(value);
   }
 
+  /** "15 March 1988" / "١٥ مارس ١٩٨٨": for dates where the year matters, like birth dates. */
+  fullDate(value: Date): string {
+    return new Intl.DateTimeFormat(this.intlLocale, { day: "numeric", month: "long", year: "numeric" }).format(value);
+  }
+
   shortDate(value: Date): string {
     return new Intl.DateTimeFormat(this.intlLocale, { weekday: "short", day: "numeric", month: "short" }).format(value);
   }

@@ -23,7 +23,7 @@ export function SignInForm() {
     setBusy(true);
     const result = await services.auth.signIn(email, password);
     setBusy(false);
-    if (result.ok) router.push("/bookings");
+    if (result.ok) router.push(result.role === "practitioner" ? "/practitioner" : "/bookings");
     else setError(true);
   };
 

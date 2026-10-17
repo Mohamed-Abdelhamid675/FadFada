@@ -2,13 +2,19 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ACCOUNT_NAV } from "@/config/navigation";
-import type { Patient } from "@/core/models/Patient";
+import type { NavLink } from "@/config/navigation";
 import { useTranslator } from "@/i18n/LocaleProvider";
 import { ChevronDownIcon } from "../ui/icons";
 
-/** The signed-in user's dropdown: their name, account links and sign out. */
-export function AccountMenu({ patient, onSignOut }: { patient: Patient; onSignOut: () => void }) {
+export interface AccountSummary {
+  name: string;
+  email: string;
+  initial: string;
+  links: NavLink[];
+}
+
+/** The signed-in user's dropdown: their name, account links and sign out. Works for patients and practitioners. */
+export function AccountMenu({ account, onSignOut }: { account: AccountSummary; onSignOut: () => void }) {
   const tr = useTranslator();
   const t = tr.t.nav;
   const [open, setOpen] = useState(false);
@@ -36,25 +42,25 @@ export function AccountMenu({ patient, onSignOut }: { patient: Patient; onSignOu
         aria-haspopup="menu"
         className="flex items-center gap-2 rounded-full py-1 pe-2 ps-1 text-sm font-medium text-ink ring-1 ring-black/10 hover:bg-sand-100"
       >
-        <span className="flex size-8 items-center justify-center rounded-full bg-brand-100 font-semibold text-brand-700">{patient.initial}</span>
-        <span className="max-w-32 truncate">{patient.displayName()}</span>
+        <span className="flex size-8 items-center justify-center rounded-full bg-brand-100 font-semibold text-brand-700">{account.initial}</span>
+        <span className="max-w-32 truncate">{account.name}</span>
         <ChevronDownIcon className="size-4 text-muted" />
       </button>
 
       {open && (
-        <div role="menu" className="absolute end-0 z-50 mt-2 w-60 overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-black/10">
+        <div role="menu" className="absolute end-0 z-50 mt-2 w-64 overflow-hidden rounded-2xl bg-white shadow-soft ring-1 ring-black/10">
           <div className="border-b border-black/5 px-4 py-3">
             <p className="text-xs text-muted">{t.signedInAs}</p>
-            <p className="truncate text-sm font-medium text-ink">{patient.email}</p>
+            <p className="truncate text-sm font-medium text-ink">{account.email}</p>
           </div>
           <div className="py-1">
-            {ACCOUNT_NAV.map((link) => (
+            {account.links.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 role="menuitem"
                 onClick={() => setOpen(false)}
-                className="block px-4 py-2 text-sm text-ink hover:bg-sand-100"
+                className="block px-4 py-2.5 text-sm text-ink hover:bg-sand-100"
               >
                 {t[link.label]}
               </Link>

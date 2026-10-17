@@ -44,7 +44,7 @@ export function TherapistDirectory() {
               {intake.suggestsClinicalNeed() && <p className="mt-1">{t.clinicalNote}</p>}
             </>
           ) : (
-            <Link href={patient ? "/intake" : "/signup"} className="underline">
+            <Link href={patient ? "/intake" : "/signup/patient"} className="underline">
               {t.takeIntake}
             </Link>
           )}

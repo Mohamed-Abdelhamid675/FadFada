@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ACCOUNT_NAV, MAIN_NAV, isActivePath } from "@/config/navigation";
+import { MAIN_NAV, PATIENT_ACCOUNT_NAV, PRACTITIONER_ACCOUNT_NAV, isActivePath } from "@/config/navigation";
 import { services } from "@/core/container";
-import { useCurrentPatient } from "@/hooks/useCurrentPatient";
+import { useSession } from "@/hooks/useCurrentPatient";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils/cn";
 import { ButtonLink } from "../ui/Button";
 import { CloseIcon, GlobeIcon, MenuIcon } from "../ui/icons";
-import { AccountMenu } from "./AccountMenu";
+import { AccountMenu, type AccountSummary } from "./AccountMenu";
 import { Logo } from "./Logo";
 
 export function Header() {
@@ -18,7 +18,14 @@ export function Header() {
   const t = tr.t.nav;
   const pathname = usePathname();
   const router = useRouter();
-  const { patient, ready } = useCurrentPatient();
+  const { patient, practitioner, ready } = useSession();
+
+  // The same menu for both kinds of account, with the right links for each.
+  const account: AccountSummary | null = patient
+    ? { name: patient.displayName(), email: patient.email, initial: patient.initial, links: PATIENT_ACCOUNT_NAV }
+    : practitioner
+      ? { name: practitioner.displayName(), email: practitioner.email, initial: practitioner.initial, links: PRACTITIONER_ACCOUNT_NAV }
+      : null;
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -84,9 +91,9 @@ export function Header() {
         <div className="hidden items-center gap-1 lg:flex">
           {languageButton}
           {ready &&
-            (patient ? (
+            (account ? (
               <span className="ms-2">
-                <AccountMenu patient={patient} onSignOut={signOut} />
+                <AccountMenu account={account} onSignOut={signOut} />
               </span>
             ) : (
               <>
@@ -116,7 +123,7 @@ export function Header() {
       {mobileOpen && (
         <div className="border-t border-black/5 bg-sand-50 lg:hidden">
           <nav className="mx-auto flex max-w-6xl flex-col px-5 py-4" aria-label="Main">
-            {[...MAIN_NAV, ...(patient ? ACCOUNT_NAV : [])].map((link) => (
+            {[...MAIN_NAV, ...(account?.links ?? [])].map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
@@ -131,7 +138,7 @@ export function Header() {
             <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-black/5 pt-4">
               {languageButton}
               {ready &&
-                (patient ? (
+                (account ? (
                   <button type="button" onClick={signOut} className="ms-auto rounded-full px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">
                     {t.signOut}
                   </button>

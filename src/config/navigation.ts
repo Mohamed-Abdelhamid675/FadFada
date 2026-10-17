@@ -15,11 +15,14 @@ export const MAIN_NAV: NavLink[] = [
   { href: "/about", label: "about" },
 ];
 
-/** Links in the account menu, shown only when signed in. */
-export const ACCOUNT_NAV: NavLink[] = [
+/** Links in the account menu for a signed-in patient. */
+export const PATIENT_ACCOUNT_NAV: NavLink[] = [
   { href: "/bookings", label: "myBookings" },
   { href: "/intake", label: "myPreferences" },
 ];
+
+/** Links in the account menu for a signed-in therapist, doctor or coach. */
+export const PRACTITIONER_ACCOUNT_NAV: NavLink[] = [{ href: "/practitioner", label: "myApplication" }];
 
 /** Footer columns. `title` is a key in the `footer` section of the dictionary. */
 export const FOOTER_NAV: { title: "platform" | "company"; links: NavLink[] }[] = [
@@ -36,6 +39,8 @@ export const FOOTER_NAV: { title: "platform" | "company"; links: NavLink[] }[] =
     links: [
       { href: "/about", label: "about" },
       { href: "/for-therapists", label: "forTherapists" },
+      // Preview only: the verification team's page. In the real product it sits behind a staff login.
+      { href: "/admin/applications", label: "adminReview" },
     ],
   },
 ];

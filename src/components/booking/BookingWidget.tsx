@@ -120,7 +120,7 @@ export function BookingWidget({ therapistId }: { therapistId: string }) {
           {error && <p className="text-sm text-red-700">{t.errors[error]}</p>}
 
           {ready && !patient ? (
-            <ButtonLink href="/signup" className="w-full">
+            <ButtonLink href="/signup/patient" className="w-full">
               {t.signUpToBook}
             </ButtonLink>
           ) : (

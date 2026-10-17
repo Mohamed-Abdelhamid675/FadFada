@@ -3,7 +3,10 @@
  * TypeScript will show an error if one is missing.
  * Words in {curly braces} are filled in by the Translator.
  */
+import { enPractitioner } from "./en.practitioner";
+
 export const en = {
+  ...enPractitioner,
   nav: {
     home: "Home",
     therapists: "Find a therapist",
@@ -12,6 +15,8 @@ export const en = {
     about: "About us",
     signIn: "Sign in",
     getStarted: "Get started",
+    myApplication: "My application",
+    adminReview: "Review applications",
     myBookings: "My sessions",
     myPreferences: "My care preferences",
     signOut: "Sign out",
@@ -127,7 +132,8 @@ export const en = {
       "A national ID for identity verification",
       "Commitment to our professional and safety standards",
     ],
-    soon: "Applications will open soon. Thank you for your interest.",
+    soon: "Ready to join? The application takes about 10 minutes, and our team reviews it within a few working days.",
+    apply: "Apply as a professional",
   },
   signIn: {
     title: "Welcome back",
