@@ -97,8 +97,8 @@ export function IntakeWizard() {
 
   return (
     <Card className="mx-auto max-w-2xl">
-      <p className="text-sm text-slate-500">{tr.format(t.step, { current: stepIndex + 1, total: STEPS.length })}</p>
-      <div className="mt-2 h-1.5 rounded-full bg-slate-100">
+      <p className="text-sm text-muted">{tr.format(t.step, { current: stepIndex + 1, total: STEPS.length })}</p>
+      <div className="mt-2 h-1.5 rounded-full bg-sand-100">
         <div className="h-1.5 rounded-full bg-brand-500 transition-all" style={{ width: `${((stepIndex + 1) / STEPS.length) * 100}%` }} />
       </div>
       <h1 className="mt-6 text-xl font-bold">{t.title}</h1>
@@ -108,7 +108,7 @@ export function IntakeWizard() {
           <>
             <div>
               <h2 className="text-lg font-semibold">{t.safety.title}</h2>
-              <p className="text-sm text-slate-600">{t.safety.intro}</p>
+              <p className="text-sm text-muted">{t.safety.intro}</p>
             </div>
             <Question label={t.safety.selfHarm}>{yesNo(safety.selfHarmThoughts, (v) => setSafety((s) => ({ ...s, selfHarmThoughts: v })))}</Question>
             <Question label={t.safety.feelsUnsafe}>{yesNo(safety.feelsUnsafe, (v) => setSafety((s) => ({ ...s, feelsUnsafe: v })))}</Question>
@@ -203,8 +203,8 @@ function Question({ label, hint, children }: { label: string; hint?: string; chi
   return (
     <div className="space-y-3">
       <div>
-        <p className="font-medium text-slate-900">{label}</p>
-        {hint && <p className="text-sm text-slate-500">{hint}</p>}
+        <p className="font-medium text-ink">{label}</p>
+        {hint && <p className="text-sm text-muted">{hint}</p>}
       </div>
       {children}
     </div>

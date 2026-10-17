@@ -69,7 +69,7 @@ export function BookingWidget({ therapistId }: { therapistId: string }) {
       <h2 className="text-lg font-semibold">{t.title}</h2>
 
       {slots.length === 0 ? (
-        <p className="text-sm text-slate-600">{t.noSlots}</p>
+        <p className="text-sm text-muted">{t.noSlots}</p>
       ) : (
         <>
           <div>
@@ -105,7 +105,7 @@ export function BookingWidget({ therapistId }: { therapistId: string }) {
             />
           </div>
 
-          <div className="rounded-xl bg-slate-50 p-4 text-sm">
+          <div className="rounded-xl bg-sand-100 p-4 text-sm">
             {slot && (
               <p className="mb-1 font-medium">
                 {tr.format(t.summary, { date: tr.date(slot.start), time: tr.time(slot.start), minutes: slot.durationMinutes })}
@@ -114,7 +114,7 @@ export function BookingWidget({ therapistId }: { therapistId: string }) {
             <p>
               {t.price}: <span className="font-semibold">{tr.price(therapist.priceEGP)}</span>
             </p>
-            <p className="mt-2 text-xs text-slate-500">{t.paymentLater}</p>
+            <p className="mt-2 text-xs text-muted">{t.paymentLater}</p>
           </div>
 
           {error && <p className="text-sm text-red-700">{t.errors[error]}</p>}

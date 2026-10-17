@@ -15,8 +15,8 @@ export function TherapistCard({ therapist: th, reasons = [], tr }: { therapist: 
       <div className="flex items-start gap-4">
         <TherapistAvatar therapist={th} tr={tr} />
         <div className="min-w-0 flex-1">
-          <h3 className="font-semibold text-slate-900">{th.displayName(tr.locale)}</h3>
-          <p className="text-sm text-slate-600">{tr.pick(th.title)}</p>
+          <h3 className="font-semibold text-ink">{th.displayName(tr.locale)}</h3>
+          <p className="text-sm text-muted">{tr.pick(th.title)}</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             <Badge tone="success">✓ {t.verified}</Badge>
             <Badge tone={th.kind === "coach" ? "warning" : "brand"}>{tr.t.kinds[th.kind]}</Badge>
@@ -39,14 +39,14 @@ export function TherapistCard({ therapist: th, reasons = [], tr }: { therapist: 
         </ul>
       )}
 
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-black/5 pt-4">
         <div className="text-sm">
           <p className="font-semibold">{tr.format(t.perSession, { price: tr.price(th.priceEGP) })}</p>
-          <p className="text-slate-500">
+          <p className="text-muted">
             {tr.format(t.minutes, { n: th.sessionMinutes })} · {tr.format(t.years, { n: th.yearsExperience })}
           </p>
         </div>
-        <Link href={`/therapists/${th.id}`} className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">
+        <Link href={`/therapists/${th.id}`} className="rounded-full bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">
           {t.viewProfile}
         </Link>
       </div>

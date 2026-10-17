@@ -16,15 +16,15 @@ export function Field({
 }) {
   return (
     <label className="block space-y-1.5">
-      <span className="text-sm font-medium text-slate-800">{label}</span>
+      <span className="text-sm font-medium text-ink">{label}</span>
       {children}
-      {error ? <span className="block text-sm text-red-700">{error}</span> : hint && <span className="block text-xs text-slate-500">{hint}</span>}
+      {error ? <span className="block text-sm text-red-700">{error}</span> : hint && <span className="block text-xs text-muted">{hint}</span>}
     </label>
   );
 }
 
 export const inputClass =
-  "w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200";
+  "w-full rounded-2xl border border-black/10 bg-white px-4 py-3 text-ink placeholder:text-muted/60 transition focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100";
 
 export function TextInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cn(inputClass, props.className)} />;
@@ -51,7 +51,7 @@ export function Chip({
       onClick={onClick}
       className={cn(
         "rounded-full px-4 py-2 text-sm font-medium ring-1 transition-colors",
-        selected ? "bg-brand-600 text-white ring-brand-600" : "bg-white text-slate-700 ring-slate-300 hover:bg-brand-50",
+        selected ? "bg-brand-700 text-white ring-brand-700" : "bg-white text-ink ring-black/10 hover:bg-brand-50 hover:ring-brand-200",
       )}
     >
       {children}

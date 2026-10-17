@@ -21,7 +21,7 @@ export default async function HowItWorksPage() {
                 {tr.number(i + 1)}
               </span>
               <h2 className="mt-4 font-semibold">{step.title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{step.desc}</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{step.desc}</p>
             </Card>
           </li>
         ))}
@@ -35,12 +35,12 @@ export default async function HowItWorksPage() {
       <Card id="trust" className="p-8">
         <div className="flex items-center gap-3 text-brand-700">
           <ChartIcon />
-          <h2 className="text-xl font-bold text-slate-900">{t.trustTitle}</h2>
+          <h2 className="text-xl font-bold text-ink">{t.trustTitle}</h2>
         </div>
-        <p className="mt-3 max-w-3xl leading-relaxed text-slate-600">{t.trustBody}</p>
+        <p className="mt-3 max-w-3xl leading-relaxed text-muted">{t.trustBody}</p>
         <ul className="mt-6 grid gap-3 md:grid-cols-2">
           {Object.entries(t.trustParts).map(([key, text]) => (
-            <li key={key} className="rounded-xl bg-slate-50 p-4 text-sm leading-relaxed text-slate-700">
+            <li key={key} className="rounded-xl bg-sand-100 p-4 text-sm leading-relaxed text-ink">
               {text}
             </li>
           ))}
@@ -59,9 +59,9 @@ function Section({ icon, title, body }: { icon: React.ReactNode; title: string; 
     <Card className="p-8">
       <div className="flex items-center gap-3 text-brand-700">
         {icon}
-        <h2 className="text-xl font-bold text-slate-900">{title}</h2>
+        <h2 className="text-xl font-bold text-ink">{title}</h2>
       </div>
-      <p className="mt-3 leading-relaxed text-slate-600">{body}</p>
+      <p className="mt-3 leading-relaxed text-muted">{body}</p>
     </Card>
   );
 }

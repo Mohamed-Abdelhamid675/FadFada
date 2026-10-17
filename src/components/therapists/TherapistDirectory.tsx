@@ -53,7 +53,7 @@ export function TherapistDirectory() {
 
       <TherapistFilters value={filters} onChange={setFilters} />
 
-      <div className="flex items-center justify-between text-sm text-slate-600">
+      <div className="flex items-center justify-between text-sm text-muted">
         <span>{tr.format(t.results, { count: results.length })}</span>
         <button type="button" onClick={() => setFilters(EMPTY_FILTERS)} className="text-brand-700 hover:underline">
           {t.clear}
@@ -61,7 +61,7 @@ export function TherapistDirectory() {
       </div>
 
       {results.length === 0 ? (
-        <p className="rounded-2xl bg-white p-8 text-center text-slate-600 ring-1 ring-slate-200">{t.none}</p>
+        <p className="rounded-2xl bg-white p-8 text-center text-muted ring-1 ring-black/10">{t.none}</p>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {results.map((m) => (

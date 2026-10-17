@@ -30,7 +30,7 @@ export function SignInForm() {
   return (
     <Card className="mx-auto max-w-md p-8">
       <h1 className="text-2xl font-bold">{t.title}</h1>
-      <p className="mt-1 text-slate-600">{t.subtitle}</p>
+      <p className="mt-1 text-muted">{t.subtitle}</p>
 
       <form onSubmit={submit} className="mt-6 space-y-5" noValidate>
         <Field label={t.email}>
@@ -45,7 +45,7 @@ export function SignInForm() {
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-600">
+      <p className="mt-6 text-center text-sm text-muted">
         {t.noAccount}{" "}
         <Link href="/signup" className="font-semibold text-brand-700 hover:underline">
           {t.createAccount}

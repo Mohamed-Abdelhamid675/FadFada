@@ -27,7 +27,7 @@ function CheckList({ title, items }: { title: string; items: string[] }) {
       <h2 className="text-xl font-bold">{title}</h2>
       <ul className="mt-5 space-y-3">
         {items.map((item) => (
-          <li key={item} className="flex items-start gap-3 text-slate-700">
+          <li key={item} className="flex items-start gap-3 text-ink">
             <CheckIcon className="mt-0.5 size-5 shrink-0 text-brand-600" />
             <span>{item}</span>
           </li>

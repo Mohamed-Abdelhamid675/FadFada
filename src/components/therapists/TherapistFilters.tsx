@@ -13,7 +13,7 @@ export function TherapistFilters({ value, onChange }: { value: Filters; onChange
   const set = <K extends keyof Filters>(key: K, v: Filters[K]) => onChange({ ...value, [key]: v });
 
   return (
-    <div className="grid gap-4 rounded-2xl bg-white p-4 ring-1 ring-slate-200 sm:grid-cols-2 lg:grid-cols-7">
+    <div className="grid gap-4 rounded-3xl bg-white p-5 shadow-soft ring-1 ring-black/5 sm:grid-cols-2 lg:grid-cols-7">
       <div className="sm:col-span-2">
         <Field label={t.search}>
           <TextInput value={value.query} onChange={(e) => set("query", e.target.value)} />

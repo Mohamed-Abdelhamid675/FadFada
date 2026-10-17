@@ -12,7 +12,7 @@ export default async function AboutPage() {
 
       <Card className="bg-brand-50 p-8 ring-brand-100">
         <h2 className="text-xl font-bold">{t.missionTitle}</h2>
-        <p className="mt-3 max-w-3xl text-lg leading-relaxed text-slate-700">{t.missionBody}</p>
+        <p className="mt-3 max-w-3xl text-lg leading-relaxed text-ink">{t.missionBody}</p>
       </Card>
 
       <section>
@@ -21,7 +21,7 @@ export default async function AboutPage() {
           {Object.values(t.values).map((v) => (
             <Card key={v.title}>
               <h3 className="font-semibold text-brand-700">{v.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{v.desc}</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{v.desc}</p>
             </Card>
           ))}
         </div>

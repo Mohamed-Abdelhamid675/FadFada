@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cairo } from "next/font/google";
+import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { APP_CONFIG } from "@/config/app";
@@ -7,8 +7,12 @@ import { LocaleProvider } from "@/i18n/LocaleProvider";
 import { getTranslator } from "@/i18n/server";
 import "./globals.css";
 
-/** Cairo reads well in both Arabic and English. */
-const cairo = Cairo({ variable: "--font-cairo", subsets: ["arabic", "latin"] });
+/** IBM Plex Sans Arabic: a clean, professional typeface designed for both Arabic and English. */
+const plexArabic = IBM_Plex_Sans_Arabic({
+  variable: "--font-plex-arabic",
+  subsets: ["arabic", "latin"],
+  weight: ["300", "400", "500", "600", "700"],
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   const tr = await getTranslator();
@@ -21,10 +25,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     // lang and dir switch the whole page between Arabic (right-to-left) and English.
     <html lang={translator.locale} dir={translator.dir}>
-      <body className={`${cairo.variable} font-sans antialiased`}>
+      <body className={`${plexArabic.variable} font-sans antialiased`}>
         <LocaleProvider locale={translator.locale}>
           <Header />
-          <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+          <main className="mx-auto max-w-6xl px-5 py-10 sm:px-6">{children}</main>
           <Footer translator={translator} />
         </LocaleProvider>
       </body>

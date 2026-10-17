@@ -33,7 +33,7 @@ export default async function CrisisPage() {
       </div>
 
       <div className="text-center">
-        <p className="mb-3 text-slate-600">{t.later}</p>
+        <p className="mb-3 text-muted">{t.later}</p>
         <ButtonLink href="/therapists" variant="secondary">
           {t.browse}
         </ButtonLink>

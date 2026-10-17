@@ -20,20 +20,20 @@ export function TrustPanel({ score, tr }: { score: TrustScore; tr: Translator })
             <li key={part.key}>
               <div className="flex justify-between text-sm">
                 <span>{t.parts[part.key]}</span>
-                <span className="text-slate-500">{tr.format(t.weight, { n: part.weight * 100 })}</span>
+                <span className="text-muted">{tr.format(t.weight, { n: part.weight * 100 })}</span>
               </div>
-              <div className="mt-1 h-2 rounded-full bg-slate-100">
+              <div className="mt-1 h-2 rounded-full bg-sand-100">
                 <div className="h-2 rounded-full bg-brand-500" style={{ width: `${part.value}%` }} />
               </div>
             </li>
           ))}
-          <li className="text-sm text-slate-600">{tr.format(t.reviews, { n: score.reviewCount })}</li>
+          <li className="text-sm text-muted">{tr.format(t.reviews, { n: score.reviewCount })}</li>
         </ul>
       ) : (
-        <p className="mt-3 text-sm text-slate-600">{tr.format(t.trustNew, { n: TrustScore.MIN_PATIENTS })}</p>
+        <p className="mt-3 text-sm text-muted">{tr.format(t.trustNew, { n: TrustScore.MIN_PATIENTS })}</p>
       )}
 
-      <p className="mt-4 text-xs text-slate-500">{t.trustExplain}</p>
+      <p className="mt-4 text-xs text-muted">{t.trustExplain}</p>
     </Card>
   );
 }

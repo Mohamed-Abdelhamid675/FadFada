@@ -34,18 +34,18 @@ export function AccountMenu({ patient, onSignOut }: { patient: Patient; onSignOu
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="flex items-center gap-2 rounded-full py-1 pe-2 ps-1 text-sm font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
+        className="flex items-center gap-2 rounded-full py-1 pe-2 ps-1 text-sm font-medium text-ink ring-1 ring-black/10 hover:bg-sand-100"
       >
         <span className="flex size-8 items-center justify-center rounded-full bg-brand-100 font-semibold text-brand-700">{patient.initial}</span>
         <span className="max-w-32 truncate">{patient.displayName()}</span>
-        <ChevronDownIcon className="size-4 text-slate-400" />
+        <ChevronDownIcon className="size-4 text-muted" />
       </button>
 
       {open && (
-        <div role="menu" className="absolute end-0 z-50 mt-2 w-60 overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-slate-200">
-          <div className="border-b border-slate-100 px-4 py-3">
-            <p className="text-xs text-slate-500">{t.signedInAs}</p>
-            <p className="truncate text-sm font-medium text-slate-900">{patient.email}</p>
+        <div role="menu" className="absolute end-0 z-50 mt-2 w-60 overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-black/10">
+          <div className="border-b border-black/5 px-4 py-3">
+            <p className="text-xs text-muted">{t.signedInAs}</p>
+            <p className="truncate text-sm font-medium text-ink">{patient.email}</p>
           </div>
           <div className="py-1">
             {ACCOUNT_NAV.map((link) => (
@@ -54,7 +54,7 @@ export function AccountMenu({ patient, onSignOut }: { patient: Patient; onSignOu
                 href={link.href}
                 role="menuitem"
                 onClick={() => setOpen(false)}
-                className="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                className="block px-4 py-2 text-sm text-ink hover:bg-sand-100"
               >
                 {t[link.label]}
               </Link>
@@ -64,7 +64,7 @@ export function AccountMenu({ patient, onSignOut }: { patient: Patient; onSignOu
             type="button"
             role="menuitem"
             onClick={() => (setOpen(false), onSignOut())}
-            className="block w-full border-t border-slate-100 px-4 py-2.5 text-start text-sm text-red-700 hover:bg-red-50"
+            className="block w-full border-t border-black/5 px-4 py-2.5 text-start text-sm text-red-700 hover:bg-red-50"
           >
             {t.signOut}
           </button>

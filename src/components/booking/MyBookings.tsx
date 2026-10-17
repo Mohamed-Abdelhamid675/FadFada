@@ -50,7 +50,7 @@ export function MyBookings() {
 
       {bookings.length === 0 ? (
         <Card className="text-center">
-          <p className="mb-4 text-slate-600">{t.empty}</p>
+          <p className="mb-4 text-muted">{t.empty}</p>
           <ButtonLink href="/therapists">{t.find}</ButtonLink>
         </Card>
       ) : (
@@ -79,7 +79,7 @@ function BookingList({ title, bookings, onCancel }: { title: string; bookings: B
               <p className="font-semibold">
                 {tr.date(b.slot.start)} · {tr.time(b.slot.start)}
               </p>
-              {therapist && <p className="text-sm text-slate-600">{tr.format(t.with, { name: therapist.displayName(tr.locale) })}</p>}
+              {therapist && <p className="text-sm text-muted">{tr.format(t.with, { name: therapist.displayName(tr.locale) })}</p>}
               <div className="flex flex-wrap gap-1.5">
                 <Badge tone={b.isActive() ? "success" : "neutral"}>{t.status[b.status]}</Badge>
                 <Badge>{tr.t.booking.modeOptions[b.mode]}</Badge>
@@ -87,7 +87,7 @@ function BookingList({ title, bookings, onCancel }: { title: string; bookings: B
                   {t.payment[b.paymentStatus]} · {tr.price(b.priceEGP)}
                 </Badge>
               </div>
-              {b.isUpcoming() && <p className="text-xs text-slate-500">{t.joinSoon}</p>}
+              {b.isUpcoming() && <p className="text-xs text-muted">{t.joinSoon}</p>}
             </div>
             {b.isUpcoming() &&
               (b.canCancel() ? (
@@ -95,7 +95,7 @@ function BookingList({ title, bookings, onCancel }: { title: string; bookings: B
                   {t.cancel}
                 </Button>
               ) : (
-                <p className="text-xs text-slate-500">{tr.format(t.cancelRule, { n: Booking.FREE_CANCELLATION_HOURS })}</p>
+                <p className="text-xs text-muted">{tr.format(t.cancelRule, { n: Booking.FREE_CANCELLATION_HOURS })}</p>
               ))}
           </Card>
         );

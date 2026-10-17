@@ -1,19 +1,45 @@
 @import "tailwindcss";
 
-/* Brand colours: a calm teal. Change them here and the whole app follows. */
+/*
+ * Design tokens: the calm, soft look.
+ * brand = deep sage green, sand = warm neutrals, ink = text.
+ * Change a colour here and the whole app follows.
+ */
 @theme {
-  --color-brand-50: #effaf8;
-  --color-brand-100: #d7f2ed;
-  --color-brand-200: #b0e4db;
-  --color-brand-300: #7fcfc3;
-  --color-brand-500: #2f9f90;
-  --color-brand-600: #1f8275;
-  --color-brand-700: #1b685f;
-  --color-brand-800: #1a534d;
-  --font-sans: var(--font-cairo), system-ui, sans-serif;
+  --color-brand-50: #eef5f1;
+  --color-brand-100: #dcebe3;
+  --color-brand-200: #b9d6c7;
+  --color-brand-300: #8dbba5;
+  --color-brand-400: #5e9c82;
+  --color-brand-500: #3f8068;
+  --color-brand-600: #2f6b57;
+  --color-brand-700: #275747;
+  --color-brand-800: #21463a;
+  --color-brand-900: #1a3830;
+
+  --color-sand-50: #fcfaf6;
+  --color-sand-100: #f6f0e6;
+  --color-sand-200: #ecdfcb;
+  --color-sand-300: #dcc4a3;
+  --color-sand-500: #c08a5b;
+  --color-sand-700: #8a5a35;
+
+  --color-ink: #1f2a2c;
+  --color-muted: #5f6d70;
+
+  --font-sans: var(--font-plex-arabic), system-ui, sans-serif;
+
+  --shadow-soft: 0 1px 2px rgb(31 42 44 / 0.04), 0 8px 24px -12px rgb(31 42 44 / 0.12);
 }
 
 body {
-  background: #f7faf9;
-  color: #0f172a;
+  background: var(--color-sand-50);
+  color: var(--color-ink);
+  /* Decorative shapes may stick out past the screen edge; never let them cause sideways scrolling. */
+  overflow-x: clip;
+}
+
+/* Arabic reads better with a little more line height. */
+html[dir="rtl"] body {
+  line-height: 1.75;
 }

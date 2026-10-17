@@ -20,9 +20,18 @@ export function Header() {
   const router = useRouter();
   const { patient, ready } = useCurrentPatient();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   // Close the mobile menu whenever the page changes.
   useEffect(() => setMobileOpen(false), [pathname]);
+
+  // Add a soft shadow once the page is scrolled, so the header separates from the content.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const signOut = () => {
     services.auth.signOut();
@@ -34,7 +43,7 @@ export function Header() {
       type="button"
       onClick={() => setLocale(tr.otherLocale)}
       lang={tr.otherLocale}
-      className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+      className="flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-sand-100 hover:text-ink"
     >
       <GlobeIcon className="size-4" />
       {t.switchLanguage}
@@ -42,12 +51,17 @@ export function Header() {
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
+    <header
+      className={cn(
+        "sticky top-0 z-40 bg-sand-50/85 backdrop-blur-md transition-shadow",
+        scrolled ? "shadow-[0_1px_0_rgb(0_0_0/0.06),0_8px_24px_-16px_rgb(0_0_0/0.15)]" : "",
+      )}
+    >
+      <div className="mx-auto flex h-[72px] max-w-6xl items-center gap-8 px-5 sm:px-6">
         <Logo tr={tr} />
 
         {/* Desktop navigation */}
-        <nav className="hidden flex-1 items-center gap-1 lg:flex" aria-label="Main">
+        <nav className="hidden flex-1 items-center justify-center gap-7 lg:flex" aria-label="Main">
           {MAIN_NAV.map((link) => {
             const active = isActivePath(pathname, link.href);
             return (
@@ -56,27 +70,30 @@ export function Header() {
                 href={link.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                  active ? "bg-brand-50 text-brand-700" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+                  "relative py-2 text-[15px] transition-colors",
+                  active ? "font-semibold text-ink" : "text-muted hover:text-ink",
                 )}
               >
                 {t[link.label]}
+                {active && <span className="absolute inset-x-0 -bottom-0.5 mx-auto size-1.5 rounded-full bg-brand-500" />}
               </Link>
             );
           })}
         </nav>
 
-        <div className="ms-auto hidden items-center gap-2 lg:flex">
+        <div className="hidden items-center gap-1 lg:flex">
           {languageButton}
           {ready &&
             (patient ? (
-              <AccountMenu patient={patient} onSignOut={signOut} />
+              <span className="ms-2">
+                <AccountMenu patient={patient} onSignOut={signOut} />
+              </span>
             ) : (
               <>
-                <Link href="/signin" className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
+                <Link href="/signin" className="rounded-full px-4 py-2 text-sm font-semibold text-ink hover:bg-sand-100">
                   {t.signIn}
                 </Link>
-                <ButtonLink href="/signup" className="px-4 py-2">
+                <ButtonLink href="/signup" size="sm" className="ms-1 px-5">
                   {t.getStarted}
                 </ButtonLink>
               </>
@@ -89,7 +106,7 @@ export function Header() {
           onClick={() => setMobileOpen((o) => !o)}
           aria-expanded={mobileOpen}
           aria-label={mobileOpen ? t.closeMenu : t.openMenu}
-          className="ms-auto rounded-lg p-2 text-slate-700 hover:bg-slate-100 lg:hidden"
+          className="ms-auto rounded-full p-2.5 text-ink hover:bg-sand-100 lg:hidden"
         >
           {mobileOpen ? <CloseIcon /> : <MenuIcon />}
         </button>
@@ -97,33 +114,33 @@ export function Header() {
 
       {/* Mobile navigation panel */}
       {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white lg:hidden">
-          <nav className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4" aria-label="Main">
+        <div className="border-t border-black/5 bg-sand-50 lg:hidden">
+          <nav className="mx-auto flex max-w-6xl flex-col px-5 py-4" aria-label="Main">
             {[...MAIN_NAV, ...(patient ? ACCOUNT_NAV : [])].map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "rounded-lg px-3 py-2.5 text-base font-medium",
-                  isActivePath(pathname, link.href) ? "bg-brand-50 text-brand-700" : "text-slate-700 hover:bg-slate-50",
+                  "rounded-2xl px-4 py-3 text-base",
+                  isActivePath(pathname, link.href) ? "bg-white font-semibold text-ink shadow-soft" : "text-muted hover:bg-white",
                 )}
               >
                 {t[link.label]}
               </Link>
             ))}
-            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-black/5 pt-4">
               {languageButton}
               {ready &&
                 (patient ? (
-                  <button type="button" onClick={signOut} className="ms-auto rounded-lg px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50">
+                  <button type="button" onClick={signOut} className="ms-auto rounded-full px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">
                     {t.signOut}
                   </button>
                 ) : (
                   <div className="ms-auto flex gap-2">
-                    <ButtonLink href="/signin" variant="secondary" className="px-4 py-2">
+                    <ButtonLink href="/signin" variant="secondary" size="sm">
                       {t.signIn}
                     </ButtonLink>
-                    <ButtonLink href="/signup" className="px-4 py-2">
+                    <ButtonLink href="/signup" size="sm">
                       {t.getStarted}
                     </ButtonLink>
                   </div>

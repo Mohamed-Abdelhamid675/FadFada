@@ -29,7 +29,7 @@ export default async function TherapistProfilePage({ params }: { params: Promise
             <TherapistAvatar therapist={th} tr={tr} large />
             <div className="flex-1 space-y-2">
               <h1 className="text-2xl font-bold">{th.displayName(tr.locale)}</h1>
-              <p className="text-slate-600">{tr.pick(th.title)}</p>
+              <p className="text-muted">{tr.pick(th.title)}</p>
               <div className="flex flex-wrap gap-1.5">
                 <Badge tone="success">✓ {tr.t.therapists.verified}</Badge>
                 <Badge tone={th.kind === "coach" ? "warning" : "brand"}>{tr.t.kinds[th.kind]}</Badge>
@@ -45,7 +45,7 @@ export default async function TherapistProfilePage({ params }: { params: Promise
 
           <Card className="space-y-5">
             <Section title={t.about}>
-              <p className="leading-relaxed text-slate-700">{tr.pick(th.bio)}</p>
+              <p className="leading-relaxed text-ink">{tr.pick(th.bio)}</p>
             </Section>
             <Section title={t.specialties}>
               <div className="flex flex-wrap gap-1.5">
@@ -73,12 +73,12 @@ export default async function TherapistProfilePage({ params }: { params: Promise
                       <span className="text-emerald-600">✓</span>
                       <span>
                         <span className="font-medium">{tr.pick(c.title)}</span>
-                        <span className="text-slate-500"> · {tr.pick(c.issuer)}</span>
+                        <span className="text-muted"> · {tr.pick(c.issuer)}</span>
                       </span>
                     </li>
                   ))}
               </ul>
-              <p className="mt-2 text-xs text-slate-500">{t.verifiedBy}</p>
+              <p className="mt-2 text-xs text-muted">{t.verifiedBy}</p>
             </Section>
           </Card>
 
@@ -96,7 +96,7 @@ export default async function TherapistProfilePage({ params }: { params: Promise
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">{title}</h2>
+      <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">{title}</h2>
       {children}
     </section>
   );

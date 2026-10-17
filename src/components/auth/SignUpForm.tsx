@@ -32,7 +32,7 @@ export function SignUpForm() {
   return (
     <Card className="mx-auto max-w-lg p-8">
       <h1 className="text-2xl font-bold">{t.title}</h1>
-      <p className="mt-1 text-slate-600">{t.subtitle}</p>
+      <p className="mt-1 text-muted">{t.subtitle}</p>
 
       <form onSubmit={submit} className="mt-6 space-y-5" noValidate>
         <label className="flex items-start gap-3 rounded-xl bg-brand-50 p-3">
@@ -44,7 +44,7 @@ export function SignUpForm() {
           />
           <span>
             <span className="block text-sm font-medium">{t.anonymous}</span>
-            <span className="block text-xs text-slate-600">{t.anonymousHint}</span>
+            <span className="block text-xs text-muted">{t.anonymousHint}</span>
           </span>
         </label>
 
@@ -75,10 +75,10 @@ export function SignUpForm() {
         <Button type="submit" className="w-full">
           {t.submit}
         </Button>
-        <p className="text-center text-xs text-slate-500">{t.demoNote}</p>
+        <p className="text-center text-xs text-muted">{t.demoNote}</p>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-600">
+      <p className="mt-6 text-center text-sm text-muted">
         {t.haveAccount}{" "}
         <Link href="/signin" className="font-semibold text-brand-700 hover:underline">
           {tr.t.nav.signIn}
