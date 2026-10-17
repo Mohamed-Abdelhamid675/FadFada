@@ -8,6 +8,7 @@ import type { TherapistMatch } from "@/core/services/MatchingService";
 import { EMPTY_FILTERS, type TherapistFilters as Filters } from "@/core/services/TherapistSearchService";
 import { useCurrentPatient } from "@/hooks/useCurrentPatient";
 import { useTranslator } from "@/i18n/LocaleProvider";
+import { PageHeader } from "../ui/PageHeader";
 import { TherapistCard } from "./TherapistCard";
 import { TherapistFilters } from "./TherapistFilters";
 
@@ -33,10 +34,7 @@ export function TherapistDirectory() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">{t.title}</h1>
-        <p className="text-slate-600">{t.subtitle}</p>
-      </div>
+      <PageHeader title={t.title} intro={t.subtitle} />
 
       {ready && (
         <div className="rounded-xl bg-brand-50 px-4 py-3 text-sm text-brand-800">

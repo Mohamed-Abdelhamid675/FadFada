@@ -8,7 +8,7 @@ import type { Credential, CredentialType, TherapistRecord, WeeklyAvailability } 
 const CREDENTIAL_TITLES: Record<CredentialType, Credential["title"]> = {
   license: { ar: "ترخيص مزاولة العلاج النفسي", en: "Psychotherapy practice license" },
   nationalId: { ar: "بطاقة الرقم القومي", en: "National ID" },
-  training: { ar: "شهادة كوتشينج معتمدة", en: "Accredited coaching certificate" },
+  training: { ar: "شهادة إرشاد معتمدة", en: "Accredited coaching certificate" },
 };
 
 function credential(type: CredentialType, issuer: Credential["issuer"], verified = true): Credential {
@@ -17,7 +17,7 @@ function credential(type: CredentialType, issuer: Credential["issuer"], verified
 
 const MOH = { ar: "وزارة الصحة والسكان", en: "Ministry of Health and Population" };
 const CIVIL_REGISTRY = { ar: "مصلحة الأحوال المدنية", en: "Civil Status Authority" };
-const ICF = { ar: "الاتحاد الدولي للكوتشينج (ICF)", en: "International Coaching Federation (ICF)" };
+const ICF = { ar: "الاتحاد الدولي للإرشاد (ICF)", en: "International Coaching Federation (ICF)" };
 
 /** Shortcut: the same hours on several weekdays. 0 = Sunday ... 6 = Saturday. */
 function hours(weekdays: number[], startHour: number, endHour: number): WeeklyAvailability[] {
@@ -31,8 +31,8 @@ export const therapistRecords: TherapistRecord[] = [
     name: { ar: "د. نور الهدى سليمان", en: "Dr. Nour El-Hoda Soliman" },
     title: { ar: "أخصائية نفسية إكلينيكية", en: "Clinical psychologist" },
     bio: {
-      ar: "بشتغل مع القلق والاكتئاب بالعلاج المعرفي السلوكي. هدفي إنك تخرج من كل جلسة بخطوة صغيرة واضحة تقدر تعملها.",
-      en: "I work with anxiety and depression using CBT. My aim is that you leave every session with one small, clear step you can take.",
+      ar: "أعمل مع حالات القلق والاكتئاب باستخدام العلاج المعرفي السلوكي، وأحرص على أن تخرج من كل جلسة بخطوة عملية واضحة تساعدك على التقدّم.",
+      en: "I work with anxiety and depression using cognitive behavioural therapy (CBT), and I make sure you leave every session with a clear, practical next step.",
     },
     kind: "therapist",
     gender: "female",
@@ -52,10 +52,10 @@ export const therapistRecords: TherapistRecord[] = [
     id: "th-karim",
     email: "karim@example.com",
     name: { ar: "د. كريم عبد الرحمن", en: "Dr. Karim Abdelrahman" },
-    title: { ar: "معالج نفسي – علاج أزواج وأسرة", en: "Psychotherapist – couples and family" },
+    title: { ar: "معالج نفسي – العلاج الزوجي والأسري", en: "Psychotherapist – couples and family" },
     bio: {
-      ar: "بساعد الأزواج والأسر يتكلموا مع بعض من غير خناق. الجلسات بتكون عملية ومحترمة لقيمك وخصوصيتك.",
-      en: "I help couples and families talk without fighting. Sessions are practical and respect your values and privacy.",
+      ar: "أساعد الأزواج والأسر على بناء تواصل صحي وحل الخلافات بطريقة بنّاءة، في جلسات عملية تحترم قيمك وخصوصيتك.",
+      en: "I help couples and families build healthy communication and resolve conflict constructively, in practical sessions that respect your values and privacy.",
     },
     kind: "therapist",
     gender: "male",
@@ -75,10 +75,10 @@ export const therapistRecords: TherapistRecord[] = [
     id: "th-mariam",
     email: "mariam@example.com",
     name: { ar: "مريم فؤاد", en: "Mariam Fouad" },
-    title: { ar: "أخصائية نفسية – صدمات وفقد", en: "Psychologist – trauma and grief" },
+    title: { ar: "أخصائية نفسية – الصدمات والفقد", en: "Psychologist – trauma and grief" },
     bio: {
-      ar: "متخصصة في الصدمات والفقد باستخدام EMDR والعلاج المرتكز على الصدمة. بنمشي بالراحة وعلى قد ما تقدر.",
-      en: "I specialize in trauma and loss using EMDR and trauma-focused therapy. We go gently, at a pace that works for you.",
+      ar: "متخصصة في علاج الصدمات النفسية والفقد باستخدام EMDR والعلاج المرتكز على الصدمة، بوتيرة هادئة تناسبك.",
+      en: "I specialize in trauma and bereavement using EMDR and trauma-focused therapy, working gently and at a pace that suits you.",
     },
     kind: "therapist",
     gender: "female",
@@ -98,10 +98,10 @@ export const therapistRecords: TherapistRecord[] = [
     id: "th-ahmed",
     email: "ahmed@example.com",
     name: { ar: "أحمد مجدي", en: "Ahmed Magdy" },
-    title: { ar: "معالج نفسي تحت الإشراف", en: "Supervised junior therapist" },
+    title: { ar: "معالج نفسي – ممارس تحت الإشراف", en: "Supervised junior therapist" },
     bio: {
-      ar: "معالج حديث بشتغل تحت إشراف أخصائي أول، وده بيخلّي سعر الجلسة أقل. بركّز على الضغط والقلق عند الشباب والطلبة.",
-      en: "A newer therapist working under a senior supervisor, which keeps the price lower. I focus on stress and anxiety in young adults and students.",
+      ar: "أعمل تحت إشراف أخصائي أول، مما يتيح سعرًا أقل للجلسة. أركّز على الضغوط والقلق لدى الشباب وطلاب الجامعات.",
+      en: "I practise under the supervision of a senior specialist, which allows a lower session fee. I focus on stress and anxiety in young adults and university students.",
     },
     kind: "therapist",
     gender: "male",
@@ -121,10 +121,10 @@ export const therapistRecords: TherapistRecord[] = [
     id: "th-salma",
     email: "salma@example.com",
     name: { ar: "سلمى الشريف", en: "Salma El-Sherif" },
-    title: { ar: "أخصائية نفسية – اكتئاب وتقدير ذات", en: "Psychologist – depression and self-esteem" },
+    title: { ar: "أخصائية نفسية – الاكتئاب وتقدير الذات", en: "Psychologist – depression and self-esteem" },
     bio: {
-      ar: "بشتغل بالعلاج بالقبول والالتزام (ACT). بنتكلم عن اللي مهم ليك فعلاً، وإزاي تعيش بيه حتى في الأيام الصعبة.",
-      en: "I use Acceptance and Commitment Therapy (ACT). We talk about what truly matters to you and how to live by it, even on hard days.",
+      ar: "أعتمد على العلاج بالقبول والالتزام (ACT) لمساعدتك على تحديد ما يهمك حقًا، والعيش وفقًا له حتى في الأوقات الصعبة.",
+      en: "I use Acceptance and Commitment Therapy (ACT) to help you identify what truly matters to you and live by it, even in difficult times.",
     },
     kind: "therapist",
     gender: "female",
@@ -144,10 +144,10 @@ export const therapistRecords: TherapistRecord[] = [
     id: "th-youssef",
     email: "youssef@example.com",
     name: { ar: "يوسف حلمي", en: "Youssef Helmy" },
-    title: { ar: "لايف كوتش – شغل ومسار مهني", en: "Life coach – career and work" },
+    title: { ar: "مرشد حياتي – التطوير المهني", en: "Life coach – career and work" },
     bio: {
-      ar: "كوتش معتمد. بساعدك تحدد أهدافك في الشغل وتتعامل مع الضغط والاحتراق الوظيفي. الكوتشينج مش علاج نفسي.",
-      en: "Certified coach. I help you set career goals and handle work stress and burnout. Coaching is not psychotherapy.",
+      ar: "مرشد معتمد، أساعدك على تحديد أهدافك المهنية والتعامل مع ضغوط العمل والاحتراق الوظيفي. الإرشاد الحياتي لا يُعد علاجًا نفسيًا.",
+      en: "Certified coach helping you set career goals and manage work stress and burnout. Please note that coaching is not psychotherapy.",
     },
     kind: "coach",
     gender: "male",
@@ -167,10 +167,10 @@ export const therapistRecords: TherapistRecord[] = [
     id: "th-hana",
     email: "hana@example.com",
     name: { ar: "هنا مصطفى", en: "Hana Mostafa" },
-    title: { ar: "كوتش عافية نفسية", en: "Wellbeing coach" },
+    title: { ar: "مرشدة في الصحة النفسية العامة", en: "Wellbeing coach" },
     bio: {
-      ar: "بساعد الأمهات والستات الشغالين يلاقوا توازن بين البيت والشغل، ويهتموا بنفسهم من غير إحساس بالذنب.",
-      en: "I help mothers and working women find balance between home and work, and look after themselves without guilt.",
+      ar: "أساعد الأمهات والنساء العاملات على تحقيق التوازن بين الأسرة والعمل، والاهتمام بأنفسهن دون الشعور بالذنب.",
+      en: "I help mothers and working women achieve balance between family and work, and care for themselves without guilt.",
     },
     kind: "coach",
     gender: "female",
@@ -192,8 +192,8 @@ export const therapistRecords: TherapistRecord[] = [
     name: { ar: "د. عمر الدسوقي", en: "Dr. Omar El-Desouky" },
     title: { ar: "طبيب نفسي ومعالج", en: "Psychiatrist and psychotherapist" },
     bio: {
-      ar: "طبيب نفسي بخبرة طويلة في القلق الشديد ونوبات الهلع. على المنصة بقدّم جلسات علاج نفسي فقط، من غير وصف أدوية.",
-      en: "Psychiatrist with long experience in severe anxiety and panic. On this platform I offer psychotherapy sessions only, with no prescriptions.",
+      ar: "طبيب نفسي ذو خبرة طويلة في علاج القلق الشديد ونوبات الهلع. أقدّم على المنصة جلسات علاج نفسي فقط، دون وصف أدوية.",
+      en: "Psychiatrist with extensive experience in severe anxiety and panic disorder. On this platform I provide psychotherapy sessions only, without prescribing medication.",
     },
     kind: "therapist",
     gender: "male",
@@ -215,7 +215,7 @@ export const therapistRecords: TherapistRecord[] = [
     email: "pending@example.com",
     name: { ar: "ليلى منصور", en: "Laila Mansour" },
     title: { ar: "أخصائية نفسية", en: "Psychologist" },
-    bio: { ar: "في انتظار مراجعة الأوراق.", en: "Waiting for document review." },
+    bio: { ar: "في انتظار مراجعة المستندات.", en: "Waiting for document review." },
     kind: "therapist",
     gender: "female",
     languages: ["ar"],

@@ -1,14 +1,17 @@
 ﻿# FadFada (فَضفَضة): therapy platform (first version)
 
 A working first version of the therapy platform from the product plan, built on **sample data**.
-It is Egyptian Arabic first (right-to-left), with English as a switch in the top bar.
+It is Arabic first (right-to-left, professional Modern Standard Arabic), with English as a switch in the top bar.
 
 > This is a demo. Nothing is sent to a server: accounts, intake answers and bookings are saved
 > only in your own browser. Do not use it with real patients yet.
 
 ## What works today
 
-- **Sign up**, including anonymous mode (a nickname instead of your real name).
+- **Header and footer** with the usual links: Home, Find a therapist, How it works, For therapists,
+  About us, language switch, Sign in / Get started, an account menu, and a mobile menu.
+- **Information pages**: How it works, About us, For therapists.
+- **Sign up and sign in**, including anonymous mode (a nickname instead of your real name).
 - **Intake questions**: a safety screen first, then concerns, goals and preferences.
   Answering "yes" on the safety screen shows crisis numbers instead of a booking page.
 - **Therapist search** with filters, and **matching** from your intake answers.

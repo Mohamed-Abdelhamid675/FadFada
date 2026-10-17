@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { services } from "@/core/container";
@@ -21,15 +22,15 @@ export function SignUpForm() {
   const update = <K extends keyof SignUpInput>(key: K, value: SignUpInput[K]) => setForm((f) => ({ ...f, [key]: value }));
   const errorFor = (key: keyof SignUpInput) => (errors[key] ? t.errors[errors[key]!] : undefined);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const result = services.auth.signUp(form);
+    const result = await services.auth.signUp(form);
     if (result.ok) router.push("/intake");
     else setErrors(result.errors);
   };
 
   return (
-    <Card className="mx-auto max-w-lg">
+    <Card className="mx-auto max-w-lg p-8">
       <h1 className="text-2xl font-bold">{t.title}</h1>
       <p className="mt-1 text-slate-600">{t.subtitle}</p>
 
@@ -76,6 +77,13 @@ export function SignUpForm() {
         </Button>
         <p className="text-center text-xs text-slate-500">{t.demoNote}</p>
       </form>
+
+      <p className="mt-6 text-center text-sm text-slate-600">
+        {t.haveAccount}{" "}
+        <Link href="/signin" className="font-semibold text-brand-700 hover:underline">
+          {tr.t.nav.signIn}
+        </Link>
+      </p>
     </Card>
   );
 }

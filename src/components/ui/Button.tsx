@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils/cn";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Variant = "primary" | "secondary" | "ghost" | "danger" | "light" | "outlineLight";
 
 const VARIANTS: Record<Variant, string> = {
+  /** For dark or coloured backgrounds. */
+  light: "bg-white text-brand-700 hover:bg-brand-50",
+  outlineLight: "text-white ring-1 ring-white/50 hover:bg-white/10",
   primary: "bg-brand-600 text-white hover:bg-brand-700 disabled:bg-brand-300",
   secondary: "bg-white text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50",
   ghost: "text-brand-700 hover:bg-brand-50",

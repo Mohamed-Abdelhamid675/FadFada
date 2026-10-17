@@ -1,6 +1,7 @@
 import { Patient } from "../models/Patient";
 import type { PatientRepository } from "../repositories/PatientRepository";
 import { IdGenerator } from "@/lib/utils/IdGenerator";
+import { PasswordHasher } from "@/lib/utils/PasswordHasher";
 import { Validator } from "@/lib/utils/Validator";
 import type { SessionStore } from "./SessionStore";
 
@@ -15,12 +16,13 @@ export interface SignUpInput {
 export type SignUpField = keyof SignUpInput;
 export type SignUpErrorCode = "required" | "invalidEmail" | "emailTaken" | "passwordTooShort";
 export type SignUpErrors = Partial<Record<SignUpField, SignUpErrorCode>>;
-
 export type SignUpResult = { ok: true; patient: Patient } | { ok: false; errors: SignUpErrors };
 
+export type SignInResult = { ok: true; patient: Patient } | { ok: false; error: "invalidCredentials" };
+
 /**
- * Mock sign-up and sign-in. No password is stored and nothing leaves the browser.
- * Real accounts (email verification, 2-factor login) come when we add a server.
+ * Mock accounts that live in this browser only.
+ * Real accounts (server, email verification, 2-factor login) come later.
  */
 export class AuthService {
   static readonly MIN_PASSWORD_LENGTH = 8;
@@ -43,18 +45,29 @@ export class AuthService {
     return errors;
   }
 
-  signUp(input: SignUpInput): SignUpResult {
+  async signUp(input: SignUpInput): Promise<SignUpResult> {
     const errors = this.validate(input);
     if (Object.keys(errors).length > 0) return { ok: false, errors };
 
+    const id = IdGenerator.next("pat");
     const patient = Patient.create({
-      id: IdGenerator.next("pat"),
+      id,
       email: input.email.trim().toLowerCase(),
       fullName: input.fullName.trim(),
       nickname: input.nickname.trim(),
       anonymousMode: input.anonymousMode,
+      passwordHash: await PasswordHasher.hash(input.password, id),
     });
     this.patients.save(patient);
+    this.session.setPatientId(patient.id);
+    return { ok: true, patient };
+  }
+
+  async signIn(email: string, password: string): Promise<SignInResult> {
+    const patient = this.patients.findByEmail(email);
+    if (!patient || !(await PasswordHasher.matches(password, patient.id, patient.passwordHash))) {
+      return { ok: false, error: "invalidCredentials" };
+    }
     this.session.setPatientId(patient.id);
     return { ok: true, patient };
   }

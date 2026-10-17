@@ -9,6 +9,7 @@ import { useTranslator } from "@/i18n/LocaleProvider";
 import { Badge } from "../ui/Badge";
 import { Button, ButtonLink } from "../ui/Button";
 import { Card } from "../ui/Card";
+import { PageHeader } from "../ui/PageHeader";
 
 export function MyBookings() {
   const tr = useTranslator();
@@ -28,7 +29,7 @@ export function MyBookings() {
     return (
       <Card className="mx-auto max-w-lg text-center">
         <p className="mb-4">{t.signInNeeded}</p>
-        <ButtonLink href="/signup">{tr.t.nav.signUp}</ButtonLink>
+        <ButtonLink href="/signin">{tr.t.nav.signIn}</ButtonLink>
       </Card>
     );
   }
@@ -44,7 +45,7 @@ export function MyBookings() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <h1 className="text-2xl font-bold">{t.title}</h1>
+      <PageHeader title={t.title} />
       {justBooked && <p className="rounded-xl bg-emerald-50 p-4 text-emerald-800 ring-1 ring-emerald-200">{t.booked}</p>}
 
       {bookings.length === 0 ? (
