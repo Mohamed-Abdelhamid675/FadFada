@@ -1,10 +1,16 @@
-import { DEMO_PASSWORD, DEMO_PATIENT, DEMO_PRACTITIONERS, type DemoPractitioner } from "@/data/demoAccounts";
+import { DEMO_APPOINTMENTS, DEMO_PASSWORD, DEMO_PATIENT, DEMO_PRACTITIONERS, type DemoPractitioner } from "@/data/demoAccounts";
+import { therapistRecords } from "@/data/therapists.mock";
+import { DateUtils } from "@/lib/utils/DateUtils";
 import { PasswordHasher } from "@/lib/utils/PasswordHasher";
+import { Booking } from "../models/Booking";
+import { CallRecord } from "../models/CallRecord";
 import { Patient } from "../models/Patient";
 import { PractitionerAccount } from "../models/PractitionerAccount";
 import { PractitionerApplication, type DocumentMeta } from "../models/PractitionerApplication";
 import { PractitionerPolicy } from "../policies/PractitionerPolicy";
 import type { ApplicationRepository } from "../repositories/ApplicationRepository";
+import type { BookingRepository } from "../repositories/BookingRepository";
+import type { CallRepository } from "../repositories/CallRepository";
 import type { PatientRepository } from "../repositories/PatientRepository";
 import type { PractitionerRepository } from "../repositories/PractitionerRepository";
 import type { SessionStore } from "../services/SessionStore";
@@ -15,13 +21,15 @@ import type { SessionStore } from "../services/SessionStore";
  */
 export class DemoDataSeeder {
   /** Bump this when the demo data changes, so browsers pick up the new version. */
-  private static readonly VERSION = "1";
+  private static readonly VERSION = "2";
   private static readonly MARKER_KEY = "hc.demo.version";
 
   constructor(
     private readonly patients: PatientRepository,
     private readonly practitioners: PractitionerRepository,
     private readonly applications: ApplicationRepository,
+    private readonly bookings: BookingRepository,
+    private readonly calls: CallRepository,
     private readonly session: SessionStore,
   ) {}
 
@@ -56,6 +64,42 @@ export class DemoDataSeeder {
     for (const demo of DEMO_PRACTITIONERS) {
       if (this.practitioners.findByEmail(demo.email)) continue;
       await this.seedPractitioner(demo);
+    }
+    if (this.bookings.findByPatient(DEMO_PATIENT.id).length === 0) this.seedAppointments();
+  }
+
+  /** Past and upcoming sessions for the test client, with call history for the completed ones. */
+  private seedAppointments(): void {
+    for (const a of DEMO_APPOINTMENTS) {
+      const therapist = therapistRecords.find((t) => t.id === a.therapistId)!;
+      const start = DateUtils.atHour(DateUtils.addDays(new Date(), a.daysFromNow), a.hour);
+      this.bookings.save(
+        Booking.fromRecord({
+          id: a.id,
+          patientId: DEMO_PATIENT.id,
+          therapistId: a.therapistId,
+          start: start.toISOString(),
+          durationMinutes: therapist.sessionMinutes,
+          mode: a.mode,
+          priceEGP: therapist.priceEGP,
+          status: a.status,
+          paymentStatus: a.status === "cancelled" ? "refunded" : a.status === "confirmed" ? "pending" : "paid",
+          createdAt: DateUtils.addDays(start, -5).toISOString(),
+        }),
+      );
+
+      // Calls follow one another, with a two-minute gap when someone reconnects.
+      let callStart = new Date(start.getTime() + 60_000);
+      a.callMinutes.forEach((minutes, i) => {
+        const call = CallRecord.start(
+          { id: `${a.id}_call_${i + 1}`, bookingId: a.id, patientId: DEMO_PATIENT.id, therapistId: a.therapistId, mode: a.mode },
+          callStart,
+        );
+        const callEnd = new Date(callStart.getTime() + minutes * 60_000);
+        call.end(i === a.callMinutes.length - 1 ? "practitioner" : "system", callEnd);
+        this.calls.save(call);
+        callStart = new Date(callEnd.getTime() + 2 * 60_000);
+      });
     }
   }
 

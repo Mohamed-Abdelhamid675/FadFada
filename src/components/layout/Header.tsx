@@ -26,6 +26,9 @@ export function Header() {
     : practitioner
       ? { name: practitioner.displayName(), email: practitioner.email, initial: practitioner.initial, links: PRACTITIONER_ACCOUNT_NAV }
       : null;
+
+  // Signed-in people also get their most important page in the main bar (e.g. "My appointments").
+  const navLinks = account ? [...MAIN_NAV, account.links[0]] : MAIN_NAV;
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -68,8 +71,8 @@ export function Header() {
         <Logo tr={tr} />
 
         {/* Desktop navigation */}
-        <nav className="hidden flex-1 items-center justify-center gap-7 lg:flex" aria-label="Main">
-          {MAIN_NAV.map((link) => {
+        <nav className="hidden flex-1 items-center justify-center gap-5 lg:flex xl:gap-7" aria-label="Main">
+          {navLinks.map((link) => {
             const active = isActivePath(pathname, link.href);
             return (
               <Link
@@ -77,7 +80,7 @@ export function Header() {
                 href={link.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative py-2 text-[15px] transition-colors",
+                  "relative whitespace-nowrap py-2 text-sm transition-colors xl:text-[15px]",
                   active ? "font-semibold text-ink" : "text-muted hover:text-ink",
                 )}
               >

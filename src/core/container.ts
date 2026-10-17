@@ -2,6 +2,7 @@ import { therapistRecords } from "@/data/therapists.mock";
 import { DemoDataSeeder } from "./demo/DemoDataSeeder";
 import { ApplicationRepository } from "./repositories/ApplicationRepository";
 import { BookingRepository } from "./repositories/BookingRepository";
+import { CallRepository } from "./repositories/CallRepository";
 import { IntakeRepository } from "./repositories/IntakeRepository";
 import { PatientRepository } from "./repositories/PatientRepository";
 import { PractitionerRepository } from "./repositories/PractitionerRepository";
@@ -12,6 +13,7 @@ import { BookingService } from "./services/BookingService";
 import { IntakeService } from "./services/IntakeService";
 import { MatchingService } from "./services/MatchingService";
 import { PractitionerOnboardingService } from "./services/PractitionerOnboardingService";
+import { SessionCallService } from "./services/SessionCallService";
 import { SessionStore } from "./services/SessionStore";
 import { TherapistSearchService } from "./services/TherapistSearchService";
 
@@ -30,6 +32,7 @@ class ServiceContainer {
   readonly bookings: BookingService;
   readonly onboarding: PractitionerOnboardingService;
   readonly review: ApplicationReviewService;
+  readonly calls: SessionCallService;
   /** Preview only: test accounts. */
   readonly demo: DemoDataSeeder;
 
@@ -38,15 +41,18 @@ class ServiceContainer {
     const practitionerRepo = new PractitionerRepository();
     const applicationRepo = new ApplicationRepository();
     const session = new SessionStore();
+    const bookingRepo = new BookingRepository();
+    const callRepo = new CallRepository();
 
     this.auth = new AuthService(patientRepo, practitionerRepo, session);
     this.intake = new IntakeService(new IntakeRepository());
     this.therapists = new TherapistSearchService(new TherapistRepository(therapistRecords));
     this.matching = new MatchingService();
-    this.bookings = new BookingService(new BookingRepository(), this.therapists);
+    this.bookings = new BookingService(bookingRepo, this.therapists);
+    this.calls = new SessionCallService(bookingRepo, callRepo);
     this.onboarding = new PractitionerOnboardingService(this.auth, applicationRepo);
     this.review = new ApplicationReviewService(applicationRepo, practitionerRepo);
-    this.demo = new DemoDataSeeder(patientRepo, practitionerRepo, applicationRepo, session);
+    this.demo = new DemoDataSeeder(patientRepo, practitionerRepo, applicationRepo, bookingRepo, callRepo, session);
   }
 
   static get(): ServiceContainer {

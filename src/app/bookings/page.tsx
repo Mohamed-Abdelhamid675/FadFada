@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import { MyBookings } from "@/components/booking/MyBookings";
+import { AppointmentsPage } from "@/components/appointments/AppointmentsPage";
 
 export default function BookingsPage() {
   return (
     <Suspense>
-      <MyBookings />
+      <AppointmentsPage />
     </Suspense>
   );
 }

@@ -25,7 +25,10 @@ It is Arabic first (right-to-left, professional Modern Standard Arabic), with En
   Clinical concerns (anxiety, depression, trauma, grief) only show licensed therapists, not coaches.
 - **Therapist profiles** with verified credentials and the **Trust Score** breakdown
   (shown as "New" until 10 patients have shared check-ins).
-- **Booking** a time, choosing video or audio-only, and seeing or cancelling it under "My sessions".
+- **Booking** a time, choosing video or audio-only.
+- **My appointments** (`/bookings`): next session, upcoming sessions, and **session history with every call**
+  (start, end, length, reconnections). The test **session room** (`/session/<id>`) records when a call
+  starts and ends; real video comes later (`src/core/services/SessionCallService.ts`).
 
 Not built yet, on purpose: real video, payments (Paymob or Fawry), AI session notes, a real database and real logins.
 

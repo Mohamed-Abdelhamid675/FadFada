@@ -132,3 +132,26 @@ export const DEMO_PRACTITIONERS: DemoPractitioner[] = [
     reviewNote: "",
   },
 ];
+
+/** Sample sessions for the test client, placed relative to the day the test data is created. */
+export interface DemoAppointment {
+  id: string;
+  therapistId: string;
+  /** Negative = in the past. */
+  daysFromNow: number;
+  hour: number;
+  status: "confirmed" | "completed" | "missed" | "cancelled";
+  mode: "video" | "audio";
+  /** Length of each call held, in minutes. Two calls = the connection dropped and they reconnected. */
+  callMinutes: number[];
+}
+
+export const DEMO_APPOINTMENTS: DemoAppointment[] = [
+  { id: "bkg_demo_1", therapistId: "th-nour", daysFromNow: -21, hour: 18, status: "completed", mode: "video", callMinutes: [50] },
+  { id: "bkg_demo_2", therapistId: "th-nour", daysFromNow: -14, hour: 18, status: "completed", mode: "video", callMinutes: [12, 37] },
+  { id: "bkg_demo_3", therapistId: "th-mariam", daysFromNow: -9, hour: 11, status: "missed", mode: "audio", callMinutes: [] },
+  { id: "bkg_demo_4", therapistId: "th-nour", daysFromNow: -7, hour: 18, status: "completed", mode: "audio", callMinutes: [48] },
+  { id: "bkg_demo_5", therapistId: "th-youssef", daysFromNow: -3, hour: 10, status: "cancelled", mode: "video", callMinutes: [] },
+  { id: "bkg_demo_6", therapistId: "th-nour", daysFromNow: 2, hour: 18, status: "confirmed", mode: "video", callMinutes: [] },
+  { id: "bkg_demo_7", therapistId: "th-youssef", daysFromNow: 6, hour: 10, status: "confirmed", mode: "audio", callMinutes: [] },
+];
