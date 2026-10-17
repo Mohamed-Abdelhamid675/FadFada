@@ -1,4 +1,4 @@
-# HealthCare: therapy platform (first version)
+﻿# Fadfada (فَضفَضة): therapy platform (first version)
 
 A working first version of the therapy platform from the product plan, built on **sample data**.
 It is Egyptian Arabic first (right-to-left), with English as a switch in the top bar.
@@ -23,8 +23,8 @@ Not built yet, on purpose: real video, payments (Paymob or Fawry), AI session no
 
 You need [Node.js](https://nodejs.org) (already installed on this computer).
 
-1. Open this folder (`healthcare-app`) in VS Code: **File → Open Folder…**
-2. Open the terminal inside VS Code: **Terminal → New Terminal**
+1. Open this folder (`healthcare-app`) in VS Code: **File â†’ Open Folderâ€¦**
+2. Open the terminal inside VS Code: **Terminal â†’ New Terminal**
 3. The first time only, download the project's libraries:
    ```
    npm install
@@ -39,7 +39,7 @@ You need [Node.js](https://nodejs.org) (already installed on this computer).
 While `npm run dev` is running, any file you save updates the page in the browser automatically.
 
 To start over with no accounts or bookings, open your browser's developer tools
-(F12) → Application → Local Storage → `http://localhost:3000` → Clear.
+(F12) â†’ Application â†’ Local Storage â†’ `http://localhost:3000` â†’ Clear.
 
 ## How the code is organized
 
@@ -48,7 +48,7 @@ and each class has one job.
 
 ```
 src/
-  app/                 Pages (each folder is a web address, e.g. app/therapists → /therapists)
+  app/                 Pages (each folder is a web address, e.g. app/therapists â†’ /therapists)
   components/          Pieces of screen, grouped by feature
     ui/                Reusable building blocks: Button, Card, Badge, form fields
     layout/            Header and footer
@@ -70,7 +70,7 @@ src/
 How the layers talk to each other:
 
 ```
-Page  →  Component  →  Service (rules)  →  Repository (storage)  →  Model (data + behaviour)
+Page  â†’  Component  â†’  Service (rules)  â†’  Repository (storage)  â†’  Model (data + behaviour)
 ```
 
 Because screens only talk to services, we can later swap browser storage for a real
@@ -78,7 +78,7 @@ database by changing the repositories, without touching the screens.
 
 ### Where to change common things
 
-| I want to change… | Edit this file |
+| I want to changeâ€¦ | Edit this file |
 | --- | --- |
 | Arabic or English wording | `src/i18n/dictionaries/ar.ts` and `en.ts` |
 | Sample therapists | `src/data/therapists.mock.ts` |
@@ -102,3 +102,4 @@ database by changing the repositories, without touching the screens.
 - Have the Arabic clinical and legal text reviewed; use validated Arabic PHQ-9 and GAD-7.
 - Add a secure server database, real logins with 2-factor, payments, and video.
 - Get legal review under Egypt's Personal Data Protection Law before storing health data.
+

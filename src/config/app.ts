@@ -1,6 +1,6 @@
-/** App-wide settings. The name is a placeholder until the brand is chosen. */
+/** App-wide settings. */
 export const APP_CONFIG = {
-  name: { ar: "هيلث كير", en: "HealthCare" },
+  name: { ar: "فَضفَضة", en: "Fadfada" },
   currency: "EGP",
   timeZone: "Africa/Cairo",
 } as const;
