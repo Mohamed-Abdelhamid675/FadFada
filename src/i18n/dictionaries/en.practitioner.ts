@@ -192,5 +192,21 @@ export const enPractitioner = {
     approveHint: "Every check must be verified before the application can be approved.",
     noteRequired: "Please write a note for the applicant.",
   },
+  demo: {
+    title: "Test accounts",
+    intro: "Preview only. Every test account uses this password:",
+    use: "Use",
+    reset: "Reset all test data",
+    resetConfirm: "This deletes every account, booking and application saved in this browser, then restores the test accounts. Continue?",
+    resetDone: "Test data has been reset.",
+    accounts: {
+      patient: "Client",
+      pending: "Psychiatrist, just applied",
+      progress: "Psychotherapist, review in progress",
+      info: "Psychotherapist, more information requested",
+      approved: "Life coach, approved",
+    },
+    verifyAll: "Verify all checks (test shortcut)",
+  },
   practitionerTypes: { psychiatrist: "Psychiatrist", psychotherapist: "Psychotherapist", coach: "Life coach" },
 };

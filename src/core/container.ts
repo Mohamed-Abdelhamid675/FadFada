@@ -1,4 +1,5 @@
 import { therapistRecords } from "@/data/therapists.mock";
+import { DemoDataSeeder } from "./demo/DemoDataSeeder";
 import { ApplicationRepository } from "./repositories/ApplicationRepository";
 import { BookingRepository } from "./repositories/BookingRepository";
 import { IntakeRepository } from "./repositories/IntakeRepository";
@@ -29,18 +30,23 @@ class ServiceContainer {
   readonly bookings: BookingService;
   readonly onboarding: PractitionerOnboardingService;
   readonly review: ApplicationReviewService;
+  /** Preview only: test accounts. */
+  readonly demo: DemoDataSeeder;
 
   private constructor() {
+    const patientRepo = new PatientRepository();
     const practitionerRepo = new PractitionerRepository();
     const applicationRepo = new ApplicationRepository();
+    const session = new SessionStore();
 
-    this.auth = new AuthService(new PatientRepository(), practitionerRepo, new SessionStore());
+    this.auth = new AuthService(patientRepo, practitionerRepo, session);
     this.intake = new IntakeService(new IntakeRepository());
     this.therapists = new TherapistSearchService(new TherapistRepository(therapistRecords));
     this.matching = new MatchingService();
     this.bookings = new BookingService(new BookingRepository(), this.therapists);
     this.onboarding = new PractitionerOnboardingService(this.auth, applicationRepo);
     this.review = new ApplicationReviewService(applicationRepo, practitionerRepo);
+    this.demo = new DemoDataSeeder(patientRepo, practitionerRepo, applicationRepo, session);
   }
 
   static get(): ServiceContainer {

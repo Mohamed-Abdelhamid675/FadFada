@@ -122,7 +122,19 @@ export function ApplicationReview({ id }: { id: string }) {
       </Card>
 
       <Card>
-        <h2 className="mb-4 text-lg font-semibold">{t.checksTitle}</h2>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold">{t.checksTitle}</h2>
+          {/* Preview only: lets testers approve in one click. */}
+          {application.isOpen() && (
+            <button
+              type="button"
+              onClick={() => setApplication(services.review.verifyAllChecks(id))}
+              className="rounded-full border border-dashed border-brand-300 px-4 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50"
+            >
+              {tr.t.demo.verifyAll}
+            </button>
+          )}
+        </div>
         <VerificationChecklist
           application={application}
           actions={(check, result) =>

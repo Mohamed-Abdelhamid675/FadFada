@@ -31,6 +31,11 @@ export class ApplicationReviewService {
     return this.change(id, (a) => a.setCheck(check, result));
   }
 
+  /** Preview shortcut for testing: marks every check as verified in one go. */
+  verifyAllChecks(id: string): PractitionerApplication {
+    return this.change(id, (a) => a.checks().forEach((c) => a.setCheck(c.id, "passed")));
+  }
+
   approve(id: string): PractitionerApplication {
     return this.change(id, (a) => a.approve());
   }

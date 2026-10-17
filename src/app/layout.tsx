@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
+import { DemoDataLoader } from "@/components/demo/DemoDataLoader";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { APP_CONFIG } from "@/config/app";
@@ -27,6 +28,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={translator.locale} dir={translator.dir}>
       <body className={`${plexArabic.variable} font-sans antialiased`}>
         <LocaleProvider locale={translator.locale}>
+          <DemoDataLoader />
           <Header />
           <main className="mx-auto max-w-6xl px-5 py-10 sm:px-6">{children}</main>
           <Footer translator={translator} />
