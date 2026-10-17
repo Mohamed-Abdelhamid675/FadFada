@@ -10,6 +10,10 @@ export class BookingRepository extends LocalStorageRepository<Booking, BookingRe
     return this.findAll().filter((b) => b.patientId === patientId);
   }
 
+  findByTherapist(therapistId: string): Booking[] {
+    return this.findAll().filter((b) => b.therapistId === therapistId);
+  }
+
   findActiveByTherapist(therapistId: string): Booking[] {
     return this.findAll().filter((b) => b.therapistId === therapistId && b.isActive());
   }

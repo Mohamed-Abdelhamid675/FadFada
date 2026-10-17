@@ -1,37 +1,48 @@
 "use client";
 
 import Link from "next/link";
-import { services } from "@/core/container";
 import { Booking } from "@/core/models/Booking";
+import type { SessionViewer } from "@/core/models/SessionViewer";
 import { useTranslator } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils/cn";
-import { TherapistAvatar } from "../therapists/TherapistAvatar";
 import { Badge } from "../ui/Badge";
 import { Button, ButtonLink } from "../ui/Button";
 import { CalendarIcon } from "../ui/icons";
+import { useCounterpart } from "./Counterpart";
 
-/** One upcoming session, with Join (when the room is open), a test-call shortcut and Cancel. */
-export function UpcomingSessionCard({ booking, highlight = false, onCancel }: { booking: Booking; highlight?: boolean; onCancel: (b: Booking) => void }) {
+/**
+ * One upcoming session, with Join (when the room is open) and a test-call shortcut.
+ * Clients can also cancel; `onCancel` is left out for practitioners.
+ */
+export function UpcomingSessionCard({
+  booking,
+  viewer,
+  highlight = false,
+  onCancel,
+}: {
+  booking: Booking;
+  viewer: SessionViewer;
+  highlight?: boolean;
+  onCancel?: (b: Booking) => void;
+}) {
   const tr = useTranslator();
   const t = tr.t.bookings;
-  const therapist = services.therapists.getById(booking.therapistId);
+  const other = useCounterpart(booking, viewer);
   const joinable = booking.isJoinable();
 
   return (
     <div className={cn("rounded-3xl p-6 ring-1", highlight ? "bg-brand-800 text-white ring-brand-800" : "bg-white shadow-soft ring-black/5")}>
       <div className="flex flex-wrap items-start gap-4">
-        {therapist && <TherapistAvatar therapist={therapist} tr={tr} />}
+        {other.avatar}
         <div className="min-w-0 flex-1">
           {highlight && <p className="text-sm font-medium text-brand-200">{t.nextTitle}</p>}
           <p className="mt-0.5 flex items-center gap-2 text-lg font-semibold">
             <CalendarIcon className="size-4 opacity-70" />
             {tr.date(booking.slot.start)} · {tr.time(booking.slot.start)}
           </p>
-          {therapist && (
-            <p className={cn("text-sm", highlight ? "text-brand-100" : "text-muted")}>
-              {tr.format(t.with, { name: therapist.displayName(tr.locale) })} · {tr.format(tr.t.therapists.minutes, { n: booking.slot.durationMinutes })}
-            </p>
-          )}
+          <p className={cn("text-sm", highlight ? "text-brand-100" : "text-muted")}>
+            {other.label} · {tr.format(tr.t.therapists.minutes, { n: booking.slot.durationMinutes })}
+          </p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             <Badge tone={highlight ? "neutral" : "success"}>{t.status.confirmed}</Badge>
             <Badge tone={highlight ? "neutral" : "brand"}>{tr.t.booking.modeOptions[booking.mode]}</Badge>
@@ -63,7 +74,7 @@ export function UpcomingSessionCard({ booking, highlight = false, onCancel }: { 
             {t.testCall}
           </Link>
         )}
-        {booking.canCancel() && (
+        {onCancel && booking.canCancel() && (
           <Button variant={highlight ? "outlineLight" : "danger"} size="sm" onClick={() => onCancel(booking)}>
             {t.cancel}
           </Button>

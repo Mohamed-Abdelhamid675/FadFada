@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { services } from "@/core/container";
 import type { BookingStatus } from "@/core/models/Booking";
+import type { SessionViewer } from "@/core/models/SessionViewer";
 import type { SessionHistoryEntry } from "@/core/services/SessionCallService";
-import { useCurrentPatient } from "@/hooks/useCurrentPatient";
+import { useSessionViewer } from "@/hooks/useSessionViewer";
 import { useTranslator } from "@/i18n/LocaleProvider";
 import { ButtonLink } from "../ui/Button";
 import { Card } from "../ui/Card";
@@ -16,34 +17,39 @@ import { SessionHistoryItem } from "./SessionHistoryItem";
 type Filter = "all" | Exclude<BookingStatus, "confirmed">;
 const FILTERS: Filter[] = ["all", "completed", "missed", "cancelled"];
 
-/** Every past session, with a filter by status. Opened from "View full history" on My appointments. */
-export function SessionHistoryPage() {
+/** Every past session, with a filter by status. Opened from "View full history" on My appointments, for clients and practitioners. */
+export function SessionHistoryPage({ role }: { role: SessionViewer["role"] }) {
   const tr = useTranslator();
   const t = tr.t.bookings;
-  const { patient, ready } = useCurrentPatient();
+  const { viewer, ready } = useSessionViewer();
   const [history, setHistory] = useState<SessionHistoryEntry[]>([]);
   const [filter, setFilter] = useState<Filter>("all");
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    if (patient) setHistory(services.calls.historyForPatient(patient.id));
-  }, [patient]);
+    if (viewer?.role !== role) return;
+    setHistory(services.calls.historyFor(viewer));
+    setLoaded(true);
+  }, [viewer, role]);
 
   if (!ready) return null;
-  if (!patient) {
+  if (!viewer || viewer.role !== role) {
     return (
       <Card className="mx-auto max-w-lg text-center">
-        <p className="mb-4">{t.signInNeeded}</p>
+        <p className="mb-4">{role === "patient" ? t.signInNeeded : tr.t.practitionerDashboard.signInNeeded}</p>
         <ButtonLink href="/signin">{tr.t.nav.signIn}</ButtonLink>
       </Card>
     );
   }
+
+  if (!loaded) return null;
 
   const countFor = (f: Filter) => (f === "all" ? history.length : history.filter((h) => h.booking.displayStatus() === f).length);
   const shown = filter === "all" ? history : history.filter((h) => h.booking.displayStatus() === filter);
 
   return (
     <div className="mx-auto max-w-4xl space-y-8">
-      <Link href="/bookings" className="text-sm text-brand-700 hover:underline">
+      <Link href={viewer.appointmentsPath} className="text-sm text-brand-700 hover:underline">
         {t.backToAppointments}
       </Link>
       <PageHeader title={t.historyTitle} intro={t.historyIntro} />
@@ -62,7 +68,7 @@ export function SessionHistoryPage() {
       ) : (
         <ul className="space-y-3">
           {shown.map((entry) => (
-            <SessionHistoryItem key={entry.booking.id} entry={entry} />
+            <SessionHistoryItem key={entry.booking.id} entry={entry} viewer={viewer} />
           ))}
         </ul>
       )}

@@ -1,11 +1,12 @@
 "use client";
 
-import { services } from "@/core/container";
 import type { BookingStatus } from "@/core/models/Booking";
+import type { SessionViewer } from "@/core/models/SessionViewer";
 import type { SessionHistoryEntry } from "@/core/services/SessionCallService";
 import { useTranslator } from "@/i18n/LocaleProvider";
 import { Badge } from "../ui/Badge";
 import { PhoneIcon } from "../ui/icons";
+import { useCounterpart } from "./Counterpart";
 
 const STATUS_TONE: Record<BookingStatus, "success" | "warning" | "neutral" | "danger"> = {
   confirmed: "success",
@@ -15,11 +16,11 @@ const STATUS_TONE: Record<BookingStatus, "success" | "warning" | "neutral" | "da
 };
 
 /** One past session in the history, with every call that was held for it. */
-export function SessionHistoryItem({ entry }: { entry: SessionHistoryEntry }) {
+export function SessionHistoryItem({ entry, viewer }: { entry: SessionHistoryEntry; viewer: SessionViewer }) {
   const tr = useTranslator();
   const t = tr.t.bookings;
   const { booking, calls, totalMinutes } = entry;
-  const therapist = services.therapists.getById(booking.therapistId);
+  const other = useCounterpart(booking, viewer);
   const status = booking.displayStatus();
 
   return (
@@ -29,7 +30,7 @@ export function SessionHistoryItem({ entry }: { entry: SessionHistoryEntry }) {
           <p className="font-semibold">
             {tr.date(booking.slot.start)} · {tr.time(booking.slot.start)}
           </p>
-          {therapist && <p className="text-sm text-muted">{tr.format(t.with, { name: therapist.displayName(tr.locale) })}</p>}
+          <p className="text-sm text-muted">{other.label}</p>
         </div>
         <div className="flex flex-wrap gap-1.5">
           <Badge tone={STATUS_TONE[status]}>{t.status[status]}</Badge>

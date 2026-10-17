@@ -49,7 +49,7 @@ class ServiceContainer {
     this.therapists = new TherapistSearchService(new TherapistRepository(therapistRecords));
     this.matching = new MatchingService();
     this.bookings = new BookingService(bookingRepo, this.therapists);
-    this.calls = new SessionCallService(bookingRepo, callRepo);
+    this.calls = new SessionCallService(bookingRepo, callRepo, patientRepo);
     this.onboarding = new PractitionerOnboardingService(this.auth, applicationRepo);
     this.review = new ApplicationReviewService(applicationRepo, practitionerRepo);
     this.demo = new DemoDataSeeder(patientRepo, practitionerRepo, applicationRepo, bookingRepo, callRepo, session);

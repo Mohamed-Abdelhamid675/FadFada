@@ -1,5 +1,5 @@
 import { SessionHistoryPage } from "@/components/appointments/SessionHistoryPage";
 
 export default function BookingHistoryPage() {
-  return <SessionHistoryPage />;
+  return <SessionHistoryPage role="patient" />;
 }

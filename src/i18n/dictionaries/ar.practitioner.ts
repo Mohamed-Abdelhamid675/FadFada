@@ -204,6 +204,7 @@ export const arPractitioner: typeof enPractitioner = {
     resetDone: "تمت إعادة ضبط البيانات التجريبية.",
     accounts: {
       patient: "عميل",
+      live: "أخصائية نفسية لديها عملاء (د. نور)",
       pending: "طبيب نفسي، قدّم طلبه للتو",
       progress: "معالج نفسي، المراجعة جارية",
       info: "معالج نفسي، مطلوب معلومات إضافية",

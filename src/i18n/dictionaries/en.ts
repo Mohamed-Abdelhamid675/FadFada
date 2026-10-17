@@ -295,6 +295,9 @@ export const en = {
   bookings: {
     title: "My appointments",
     intro: "Your upcoming sessions and the history of your past sessions and calls.",
+    practitionerIntro: "Your sessions with clients, and the history of past sessions and calls.",
+    notLive: "Your appointments will appear here once your profile is approved and live.",
+    client: "Client: {name}",
     booked: "Your session has been booked successfully.",
     ended: "Your session has ended and has been added to your history.",
     empty: "You have no sessions yet.",

@@ -204,6 +204,7 @@ export const enPractitioner = {
     resetDone: "Test data has been reset.",
     accounts: {
       patient: "Client",
+      live: "Psychologist with clients (Dr. Nour)",
       pending: "Psychiatrist, just applied",
       progress: "Psychotherapist, review in progress",
       info: "Psychotherapist, more information requested",

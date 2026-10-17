@@ -23,11 +23,41 @@ export interface DemoPractitioner {
   status: ApplicationStatus;
   checks: Partial<Record<VerificationCheckId, CheckResult>>;
   reviewNote: string;
+  /** Set for approved practitioners whose public profile is live, so clients have booked with them. */
+  therapistProfileId?: string;
 }
 
 export const DEMO_PATIENT: DemoPatient = { id: "pat_demo", email: "patient@fadfada.test", fullName: "Mona Ali" };
 
 export const DEMO_PRACTITIONERS: DemoPractitioner[] = [
+  {
+    // Approved and live: this is Dr. Nour's own account, so she sees her clients' appointments and call history.
+    id: "prc_demo_live",
+    email: "nour@fadfada.test",
+    type: "psychotherapist",
+    profile: {
+      fullNameAr: "د. نور الهدى سليمان",
+      fullNameEn: "Dr. Nour El-Hoda Soliman",
+      gender: "female",
+      phone: "01098765432",
+      yearsExperience: 12,
+      languages: ["ar", "en"],
+      specialties: ["anxiety", "depression", "selfEsteem"],
+      bio: "Clinical psychologist working with anxiety and depression using cognitive behavioural therapy, with a clear practical step after every session.",
+    },
+    nationalId: "28406220100028",
+    credentials: {
+      mohLicenseNumber: "MOH-PT-10442",
+      licenseExpiry: "2028-03-31",
+      qualification: "PhD Clinical Psychology",
+      university: "Cairo University",
+      graduationYear: "2011",
+    },
+    status: "approved",
+    checks: { identity: "passed", mohLicense: "passed", qualification: "passed", interview: "passed" },
+    reviewNote: "",
+    therapistProfileId: "th-nour",
+  },
   {
     // Just applied: nothing checked yet.
     id: "prc_demo_pending",
@@ -144,9 +174,23 @@ export interface DemoAppointment {
   mode: "video" | "audio";
   /** Length of each call held, in minutes. Two calls = the connection dropped and they reconnected. */
   callMinutes: number[];
+  /** Which client booked it. Defaults to the main test client. */
+  patientId?: string;
 }
 
+/** Other clients of Dr. Nour, so her appointments page has more than one client. They cannot sign in. */
+export const DEMO_EXTRA_CLIENTS = [
+  { id: "pat_demo_c1", email: "client.ahmed@fadfada.test", fullName: "Ahmed Kamal", nickname: "", anonymousMode: false },
+  { id: "pat_demo_c2", email: "client.yasmine@fadfada.test", fullName: "Yasmine Adel", nickname: "Sunrise", anonymousMode: true },
+];
+
 export const DEMO_APPOINTMENTS: DemoAppointment[] = [
+  { id: "bkg_demo_c1a", patientId: "pat_demo_c1", therapistId: "th-nour", daysFromNow: -20, hour: 19, status: "completed", mode: "video", callMinutes: [52] },
+  { id: "bkg_demo_c1b", patientId: "pat_demo_c1", therapistId: "th-nour", daysFromNow: -6, hour: 19, status: "completed", mode: "video", callMinutes: [45] },
+  { id: "bkg_demo_c1c", patientId: "pat_demo_c1", therapistId: "th-nour", daysFromNow: 1, hour: 19, status: "confirmed", mode: "video", callMinutes: [] },
+  { id: "bkg_demo_c2a", patientId: "pat_demo_c2", therapistId: "th-nour", daysFromNow: -13, hour: 20, status: "missed", mode: "audio", callMinutes: [] },
+  { id: "bkg_demo_c2b", patientId: "pat_demo_c2", therapistId: "th-nour", daysFromNow: -4, hour: 20, status: "completed", mode: "audio", callMinutes: [50] },
+  { id: "bkg_demo_c2c", patientId: "pat_demo_c2", therapistId: "th-nour", daysFromNow: 3, hour: 20, status: "confirmed", mode: "audio", callMinutes: [] },
   { id: "bkg_demo_0a", therapistId: "th-salma", daysFromNow: -42, hour: 17, status: "completed", mode: "video", callMinutes: [46] },
   { id: "bkg_demo_0b", therapistId: "th-salma", daysFromNow: -35, hour: 17, status: "completed", mode: "video", callMinutes: [50] },
   { id: "bkg_demo_0c", therapistId: "th-nour", daysFromNow: -28, hour: 18, status: "missed", mode: "video", callMinutes: [] },

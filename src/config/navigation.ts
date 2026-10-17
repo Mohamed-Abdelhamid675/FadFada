@@ -22,7 +22,10 @@ export const PATIENT_ACCOUNT_NAV: NavLink[] = [
 ];
 
 /** Links in the account menu for a signed-in therapist, doctor or coach. */
-export const PRACTITIONER_ACCOUNT_NAV: NavLink[] = [{ href: "/practitioner", label: "myApplication" }];
+export const PRACTITIONER_ACCOUNT_NAV: NavLink[] = [
+  { href: "/practitioner/appointments", label: "myBookings" },
+  { href: "/practitioner", label: "myApplication" },
+];
 
 /** Footer columns. `title` is a key in the `footer` section of the dictionary. */
 export const FOOTER_NAV: { title: "platform" | "company"; links: NavLink[] }[] = [

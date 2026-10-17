@@ -4,7 +4,7 @@ import { AppointmentsPage } from "@/components/appointments/AppointmentsPage";
 export default function BookingsPage() {
   return (
     <Suspense>
-      <AppointmentsPage />
+      <AppointmentsPage role="patient" />
     </Suspense>
   );
 }

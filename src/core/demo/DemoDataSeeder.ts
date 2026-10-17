@@ -1,4 +1,4 @@
-import { DEMO_APPOINTMENTS, DEMO_PASSWORD, DEMO_PATIENT, DEMO_PRACTITIONERS, type DemoPractitioner } from "@/data/demoAccounts";
+import { DEMO_APPOINTMENTS, DEMO_EXTRA_CLIENTS, DEMO_PASSWORD, DEMO_PATIENT, DEMO_PRACTITIONERS, type DemoPractitioner } from "@/data/demoAccounts";
 import { therapistRecords } from "@/data/therapists.mock";
 import { DateUtils } from "@/lib/utils/DateUtils";
 import { PasswordHasher } from "@/lib/utils/PasswordHasher";
@@ -21,7 +21,7 @@ import type { SessionStore } from "../services/SessionStore";
  */
 export class DemoDataSeeder {
   /** Bump this when the demo data changes, so browsers pick up the new version. */
-  private static readonly VERSION = "3";
+  private static readonly VERSION = "4";
   private static readonly MARKER_KEY = "hc.demo.version";
 
   constructor(
@@ -65,6 +65,10 @@ export class DemoDataSeeder {
       if (this.practitioners.findByEmail(demo.email)) continue;
       await this.seedPractitioner(demo);
     }
+    for (const client of DEMO_EXTRA_CLIENTS) {
+      // No password: these clients exist only so practitioners have more than one client.
+      if (!this.patients.findById(client.id)) this.patients.save(Patient.create({ ...client, passwordHash: "" }));
+    }
     this.seedAppointments();
   }
 
@@ -72,12 +76,13 @@ export class DemoDataSeeder {
   private seedAppointments(): void {
     for (const a of DEMO_APPOINTMENTS) {
       if (this.bookings.findById(a.id)) continue; // already added earlier
+      const patientId = a.patientId ?? DEMO_PATIENT.id;
       const therapist = therapistRecords.find((t) => t.id === a.therapistId)!;
       const start = DateUtils.atHour(DateUtils.addDays(new Date(), a.daysFromNow), a.hour);
       this.bookings.save(
         Booking.fromRecord({
           id: a.id,
-          patientId: DEMO_PATIENT.id,
+          patientId,
           therapistId: a.therapistId,
           start: start.toISOString(),
           durationMinutes: therapist.sessionMinutes,
@@ -93,7 +98,7 @@ export class DemoDataSeeder {
       let callStart = new Date(start.getTime() + 60_000);
       a.callMinutes.forEach((minutes, i) => {
         const call = CallRecord.start(
-          { id: `${a.id}_call_${i + 1}`, bookingId: a.id, patientId: DEMO_PATIENT.id, therapistId: a.therapistId, mode: a.mode },
+          { id: `${a.id}_call_${i + 1}`, bookingId: a.id, patientId, therapistId: a.therapistId, mode: a.mode },
           callStart,
         );
         const callEnd = new Date(callStart.getTime() + minutes * 60_000);
@@ -111,6 +116,7 @@ export class DemoDataSeeder {
         email: demo.email,
         fullName: demo.profile.fullNameEn,
         passwordHash: await PasswordHasher.hash(DEMO_PASSWORD, demo.id),
+        therapistProfileId: demo.therapistProfileId,
       }),
     );
 

@@ -6,11 +6,12 @@ import { DEMO_PASSWORD, DEMO_PATIENT, DEMO_PRACTITIONERS } from "@/data/demoAcco
 import { useTranslator } from "@/i18n/LocaleProvider";
 import { useConfirm } from "../ui/ConfirmDialog";
 
-type DemoLabel = "patient" | "pending" | "progress" | "info" | "approved";
+type DemoLabel = "patient" | "live" | "pending" | "progress" | "info" | "approved";
 
 /** Which description each test account gets, by account id. */
 const LABELS: Record<string, DemoLabel> = {
   [DEMO_PATIENT.id]: "patient",
+  prc_demo_live: "live",
   prc_demo_pending: "pending",
   prc_demo_progress: "progress",
   prc_demo_info: "info",
