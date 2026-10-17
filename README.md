@@ -1,4 +1,4 @@
-﻿# Fadfada (فَضفَضة): therapy platform (first version)
+﻿# FadFada (فَضفَضة): therapy platform (first version)
 
 A working first version of the therapy platform from the product plan, built on **sample data**.
 It is Egyptian Arabic first (right-to-left), with English as a switch in the top bar.
@@ -102,4 +102,5 @@ database by changing the repositories, without touching the screens.
 - Have the Arabic clinical and legal text reviewed; use validated Arabic PHQ-9 and GAD-7.
 - Add a secure server database, real logins with 2-factor, payments, and video.
 - Get legal review under Egypt's Personal Data Protection Law before storing health data.
+
 
