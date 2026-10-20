@@ -121,7 +121,7 @@ export const enPractitioner = {
       emailTaken: "An account with this email already exists.",
       passwordTooShort: "Your password must be at least 8 characters long.",
       invalidPhone: "Please enter a valid Egyptian mobile number.",
-      invalidNationalId: "This is not a valid Egyptian national ID number. Please check the 14 digits.",
+      invalidNationalId: "The national ID number must be exactly 14 digits.",
       invalidNumber: "Please enter a whole number.",
       invalidYear: "Please enter a valid year.",
       expired: "This date has passed. We can only accept licences and certificates that are currently valid.",

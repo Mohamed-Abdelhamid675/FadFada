@@ -1,3 +1,4 @@
+import { arNotes } from "./ar.notes";
 import { arPractitioner } from "./ar.practitioner";
 import type { Dictionary } from "./en";
 
@@ -8,6 +9,7 @@ import type { Dictionary } from "./en";
  */
 export const ar: Dictionary = {
   ...arPractitioner,
+  ...arNotes,
   nav: {
     home: "الرئيسية",
     therapists: "ابحث عن معالج",
@@ -354,6 +356,14 @@ export const ar: Dictionary = {
     endConfirm: "ستنتهي المكالمة وتُحفظ في سجل جلساتك.",
     stay: "البقاء في الجلسة",
     back: "العودة إلى مواعيدي",
+    writingNotes: "جارٍ كتابة ملاحظات الجلسة…",
+    writingNotesHint: "يكتب الذكاء الاصطناعي ملاحظات قصيرة من الجلسة، وستراجعها في الخطوة التالية.",
+    transcribingProvider: "التفريغ النصي مفعّل: سيكتب الذكاء الاصطناعي مسودة ملاحظات لتراجعها. يمكنك وحدك إيقافه.",
+    transcribingClient: "يتم تفريغ هذه الجلسة نصيًا ليكتب مقدّم الخدمة ملاحظاتك. لن ترى الملاحظات إلا بعد مراجعته لها.",
+    videoError: "تعذّر تشغيل الفيديو: {reason}",
+    startNotes: "تشغيل الملاحظات الذكية",
+    stopNotes: "إيقاف الملاحظات الذكية",
+    privacyNotice: "جلستك خاصة، ولا يتم تسجيل الفيديو.",
   },
   specialties: {
     anxiety: "القلق",

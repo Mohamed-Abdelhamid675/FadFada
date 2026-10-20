@@ -73,7 +73,7 @@ export function ApplicationReview({ id }: { id: string }) {
           <h2 className="mb-4 text-lg font-semibold">{t.idTitle}</h2>
           <DetailList
             rows={[
-              [ob.credentials.nationalId, <span key="id" dir="ltr">{nid?.value}</span>],
+              [ob.credentials.nationalId, <span key="id" dir="ltr">{application.nationalIdNumber}</span>],
               [t.born, nid ? tr.fullDate(nid.birthDate) : ""],
               [t.age, nid ? tr.number(nid.ageOn()) : ""],
               [t.governorate, nid ? tr.pick(nid.governorate) : ""],

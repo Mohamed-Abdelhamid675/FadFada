@@ -3,10 +3,12 @@
  * TypeScript will show an error if one is missing.
  * Words in {curly braces} are filled in by the Translator.
  */
+import { enNotes } from "./en.notes";
 import { enPractitioner } from "./en.practitioner";
 
 export const en = {
   ...enPractitioner,
+  ...enNotes,
   nav: {
     home: "Home",
     therapists: "Find a therapist",
@@ -355,6 +357,14 @@ export const en = {
     endConfirm: "The call will end and be saved to your session history.",
     stay: "Stay in session",
     back: "Back to my appointments",
+    writingNotes: "Writing your session notes…",
+    writingNotesHint: "The AI is drafting short notes from the session. You will review them next.",
+    transcribingProvider: "Transcription is on: the AI will draft notes from this session for you to review. Only you can turn it off.",
+    transcribingClient: "This session is being transcribed so your provider can write your notes. You will only see the notes once your provider has checked them.",
+    videoError: "Video could not start: {reason}",
+    startNotes: "Turn on AI notes",
+    stopNotes: "Turn off AI notes",
+    privacyNotice: "Your session is private. Video is not recorded.",
   },
   specialties: {
     anxiety: "Anxiety",

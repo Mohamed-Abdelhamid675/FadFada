@@ -104,6 +104,11 @@ export class PractitionerApplication {
     return PractitionerPolicy.for(this.record.type);
   }
 
+  /** The national ID number exactly as entered (digits only). */
+  get nationalIdNumber(): string {
+    return this.record.nationalId;
+  }
+
   get nationalId(): EgyptianNationalId | null {
     return EgyptianNationalId.parse(this.record.nationalId);
   }

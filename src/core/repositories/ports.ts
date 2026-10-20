@@ -4,6 +4,7 @@ import type { IntakeAnswers } from "../models/IntakeAnswers";
 import type { Patient } from "../models/Patient";
 import type { PractitionerAccount } from "../models/PractitionerAccount";
 import type { PractitionerApplication } from "../models/PractitionerApplication";
+import type { SessionNote } from "../models/SessionNote";
 import type { TimeSlot } from "../models/TimeSlot";
 
 /**
@@ -53,4 +54,10 @@ export interface CallStore {
   /** Calls for one session, oldest first. */
   findByBooking(bookingId: string): Promise<CallRecord[]>;
   save(call: CallRecord): Promise<void>;
+}
+
+export interface SessionNoteStore {
+  /** The note for one session, if one has been written. Clients can only read approved notes. */
+  findByBooking(bookingId: string): Promise<SessionNote | undefined>;
+  save(note: SessionNote): Promise<void>;
 }

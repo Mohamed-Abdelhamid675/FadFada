@@ -1,0 +1,41 @@
+import type { enNotes } from "./en.notes";
+
+export const arNotes: typeof enNotes = {
+  notes: {
+    title: "ملاحظات الجلسة",
+    link: "ملاحظات الجلسة",
+    sessionOn: "جلسة يوم {date} · {name}",
+    back: "العودة إلى سجل الجلسات",
+    sections: {
+      complaints: "ما شاركته",
+      diagnosis: "التقييم",
+      prescription: "الوصفة الطبية",
+      exercises: "تمارين مقترحة",
+    },
+    providerSections: {
+      complaints: "الشكوى",
+      diagnosis: "التشخيص",
+      prescription: "الوصفة الطبية",
+      exercises: "التمارين الموصى بها",
+    },
+    providerIntro: "اجعل كل نقطة قصيرة. لن يرى العميل هذه الملاحظات إلا بعد موافقتك عليها.",
+    aiDraft: "مسودة كتبها الذكاء الاصطناعي من الجلسة. يُرجى مراجعة كل نقطة قبل الموافقة.",
+    prescriberOnly: "يمكن للأطباء النفسيين فقط إضافة وصفة طبية.",
+    addPoint: "إضافة نقطة",
+    removePoint: "حذف",
+    pointPlaceholder: "نقطة قصيرة واحدة",
+    maxPoints: "حتى {n} نقاط.",
+    saveDraft: "حفظ المسودة",
+    saved: "تم حفظ المسودة.",
+    approve: "الموافقة والإرسال للعميل",
+    approveConfirmTitle: "إرسال هذه الملاحظات إلى العميل؟",
+    approveConfirm: "بعد الموافقة، لا يمكن تعديل الملاحظات.",
+    approveYes: "موافقة وإرسال",
+    keepEditing: "متابعة التعديل",
+    approvedOn: "تمت الموافقة والإرسال يوم {date}.",
+    status: { draft: "مسودة", approved: "أُرسلت للعميل" },
+    pending: "يعمل مقدّم الخدمة على إعداد ملاحظات هذه الجلسة. ستظهر هنا عندما تكون جاهزة.",
+    empty: "لا يوجد.",
+    disclaimer: "تلخّص هذه الملاحظات جلستك. يُرجى التواصل مع مقدّم الخدمة إذا كان هناك أي شيء غير واضح.",
+  },
+};

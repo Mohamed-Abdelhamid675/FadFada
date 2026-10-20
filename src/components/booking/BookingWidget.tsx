@@ -7,6 +7,7 @@ import { DomainError, type DomainErrorCode } from "@/core/errors/DomainError";
 import type { TimeSlot } from "@/core/models/TimeSlot";
 import type { SessionMode } from "@/core/types";
 import { useCurrentPatient } from "@/hooks/useCurrentPatient";
+import { useTherapistDirectory } from "@/hooks/useTherapistDirectory";
 import { useTranslator } from "@/i18n/LocaleProvider";
 import { DateUtils } from "@/lib/utils/DateUtils";
 import { Button, ButtonLink } from "../ui/Button";
@@ -18,7 +19,8 @@ export function BookingWidget({ therapistId }: { therapistId: string }) {
   const t = tr.t.booking;
   const router = useRouter();
   const { patient, ready } = useCurrentPatient();
-  const therapist = useMemo(() => services.therapists.getById(therapistId), [therapistId]);
+  const directoryVersion = useTherapistDirectory();
+  const therapist = useMemo(() => services.therapists.getById(therapistId), [therapistId, directoryVersion]);
 
   const [slots, setSlots] = useState<TimeSlot[]>([]);
   const [dayKey, setDayKey] = useState<string | null>(null);

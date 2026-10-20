@@ -8,6 +8,7 @@ import type { IntakeAnswers } from "@/core/models/IntakeAnswers";
 import type { TherapistMatch } from "@/core/services/MatchingService";
 import { EMPTY_FILTERS, type TherapistFilters as Filters } from "@/core/services/TherapistSearchService";
 import { useCurrentPatient } from "@/hooks/useCurrentPatient";
+import { useTherapistDirectory } from "@/hooks/useTherapistDirectory";
 import { useTranslator } from "@/i18n/LocaleProvider";
 import { PageHeader } from "../ui/PageHeader";
 import { TherapistCard } from "./TherapistCard";
@@ -23,6 +24,7 @@ export function TherapistDirectory() {
   const t = tr.t.therapists;
   const params = useSearchParams();
   const { patient, ready } = useCurrentPatient();
+  const directoryVersion = useTherapistDirectory();
   const [filters, setFilters] = useState<Filters>(() => initialFilters(params.get("kind")));
 
   const [intake, setIntake] = useState<IntakeAnswers | undefined>(undefined);
@@ -35,7 +37,7 @@ export function TherapistDirectory() {
   const results: TherapistMatch[] = useMemo(() => {
     const found = services.therapists.search(filters);
     return intake ? services.matching.rank(found, intake) : found.map((therapist) => ({ therapist, score: 0, reasons: [] }));
-  }, [filters, intake]);
+  }, [filters, intake, directoryVersion]);
 
   return (
     <div className="space-y-6">

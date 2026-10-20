@@ -5,8 +5,11 @@ import { IntakeAnswers, type IntakeRecord } from "../../models/IntakeAnswers";
 import { Patient } from "../../models/Patient";
 import { PractitionerAccount } from "../../models/PractitionerAccount";
 import { PractitionerApplication, type ApplicationRecord } from "../../models/PractitionerApplication";
+import { ProviderListing, type ApprovedProviderRow } from "../../models/ProviderListing";
+import type { TherapistRecord } from "../../models/Therapist";
+import { SessionNote, type SessionNoteRecord } from "../../models/SessionNote";
 import { TimeSlot } from "../../models/TimeSlot";
-import type { ApplicationStore, BookingStore, CallStore, IntakeStore, PatientStore, PractitionerStore } from "../ports";
+import type { ApplicationStore, BookingStore, CallStore, IntakeStore, PatientStore, PractitionerStore, SessionNoteStore } from "../ports";
 
 /**
  * Supabase (PostgreSQL) versions of every store. Each class turns database rows
@@ -138,19 +141,19 @@ export class SupabaseApplicationStore implements ApplicationStore {
   }
 
   async findById(id: string) {
-    const row = check(await this.db.from("practitioner_applications").select("*").eq("id", id).maybeSingle());
+    const row = check(await this.db.from("providers").select("*").eq("id", id).maybeSingle());
     return row ? SupabaseApplicationStore.toModel(row) : undefined;
   }
 
   async findAllNewestFirst() {
-    const rows = check(await this.db.from("practitioner_applications").select("*").order("submitted_at", { ascending: false }));
+    const rows = check(await this.db.from("providers").select("*").order("submitted_at", { ascending: false }));
     return (rows ?? []).map(SupabaseApplicationStore.toModel);
   }
 
   async save(application: PractitionerApplication) {
     const r = application.toRecord();
     check(
-      await this.db.from("practitioner_applications").upsert({
+      await this.db.from("providers").upsert({
         id: r.id,
         type: r.type,
         profile: r.profile,
@@ -264,6 +267,59 @@ export class SupabaseCallStore implements CallStore {
         started_at: r.startedAt,
         ended_at: r.endedAt,
         ended_by: r.endedBy,
+      }),
+    );
+  }
+}
+
+/** Approved providers for "Find a therapist", read through a database function that hides private details. */
+export class SupabaseProviderDirectory {
+  constructor(private readonly db: SupabaseClient) {}
+
+  async loadApproved(): Promise<TherapistRecord[]> {
+    const rows = check(await this.db.rpc("approved_providers")) as
+      | { id: string; type: ApprovedProviderRow["type"]; profile: ApprovedProviderRow["profile"]; approved_at: string }[]
+      | null;
+    return (rows ?? []).map((r) => ProviderListing.toTherapistRecord({ id: r.id, type: r.type, profile: r.profile, approvedAt: r.approved_at }));
+  }
+}
+
+export class SupabaseSessionNoteStore implements SessionNoteStore {
+  constructor(private readonly db: SupabaseClient) {}
+
+  async findByBooking(bookingId: string) {
+    const row = check(await this.db.from("session_notes").select("*").eq("booking_id", bookingId).maybeSingle()) as Record<string, never> | null;
+    if (!row) return undefined;
+    const data: SessionNoteRecord = {
+      bookingId: row.booking_id,
+      patientId: row.patient_id,
+      therapistId: row.therapist_id,
+      sections: { complaints: row.complaints, diagnosis: row.diagnosis, prescription: row.prescription, exercises: row.exercises },
+      status: row.status,
+      source: row.source,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+      approvedAt: row.approved_at,
+    };
+    return SessionNote.fromRecord(data);
+  }
+
+  async save(note: SessionNote) {
+    const r = note.toRecord();
+    check(
+      await this.db.from("session_notes").upsert({
+        booking_id: r.bookingId,
+        patient_id: r.patientId,
+        therapist_id: r.therapistId,
+        complaints: r.sections.complaints,
+        diagnosis: r.sections.diagnosis,
+        prescription: r.sections.prescription,
+        exercises: r.sections.exercises,
+        status: r.status,
+        source: r.source,
+        created_at: r.createdAt,
+        updated_at: r.updatedAt,
+        approved_at: r.approvedAt,
       }),
     );
   }

@@ -5,6 +5,7 @@ import type { SessionViewer } from "@/core/models/SessionViewer";
 import type { SessionHistoryEntry } from "@/core/services/SessionCallService";
 import { useTranslator } from "@/i18n/LocaleProvider";
 import { Badge } from "../ui/Badge";
+import { ButtonLink } from "../ui/Button";
 import { PhoneIcon } from "../ui/icons";
 import { useCounterpart } from "./Counterpart";
 
@@ -66,6 +67,11 @@ export function SessionHistoryItem({ entry, viewer }: { entry: SessionHistoryEnt
               {calls.length > 1 && <p className="mt-2 text-sm font-medium">{tr.format(t.totalTime, { n: totalMinutes })}</p>}
             </>
           )}
+          <div className="mt-3">
+            <ButtonLink href={`/session/${booking.id}/notes`} variant="secondary" size="sm">
+              {tr.t.notes.link}
+            </ButtonLink>
+          </div>
         </div>
       )}
     </li>

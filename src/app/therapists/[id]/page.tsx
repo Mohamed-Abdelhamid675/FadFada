@@ -10,6 +10,7 @@ import { getTranslator } from "@/i18n/server";
 
 export default async function TherapistProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  await services.therapists.refresh();
   const therapist = services.therapists.getById(id);
   if (!therapist) notFound();
 

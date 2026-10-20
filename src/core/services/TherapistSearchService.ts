@@ -1,4 +1,4 @@
-import type { Therapist } from "../models/Therapist";
+import type { Therapist, TherapistRecord } from "../models/Therapist";
 import type { TherapistRepository } from "../repositories/TherapistRepository";
 import type { Gender, Locale, PractitionerKind, Specialty } from "../types";
 
@@ -21,7 +21,35 @@ export const EMPTY_FILTERS: TherapistFilters = {
 };
 
 export class TherapistSearchService {
-  constructor(private readonly therapists: TherapistRepository) {}
+  private readonly listeners = new Set<() => void>();
+  private lastLoad: Promise<void> | null = null;
+  private lastLoadAt = 0;
+
+  /** loadProviders: where approved providers come from (Supabase), or nothing in preview mode. */
+  constructor(
+    private readonly therapists: TherapistRepository,
+    private readonly loadProviders: (() => Promise<TherapistRecord[]>) | null = null,
+  ) {}
+
+  /** Fetches approved providers again (at most every few seconds) and tells listening screens. */
+  refresh(): Promise<void> {
+    if (!this.loadProviders) return Promise.resolve();
+    if (this.lastLoad && Date.now() - this.lastLoadAt < 5_000) return this.lastLoad;
+    this.lastLoadAt = Date.now();
+    this.lastLoad = this.loadProviders()
+      .then((records) => {
+        this.therapists.replaceLoaded(records);
+        this.listeners.forEach((l) => l());
+      })
+      .catch((e) => console.error("Could not load providers", e));
+    return this.lastLoad;
+  }
+
+  /** Called whenever the list changes. Returns a function that stops listening. */
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
 
   getById(id: string): Therapist | undefined {
     const therapist = this.therapists.findById(id);

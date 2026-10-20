@@ -18,15 +18,21 @@ export function SignUpForm() {
   const router = useRouter();
   const [form, setForm] = useState<SignUpInput>(EMPTY);
   const [errors, setErrors] = useState<SignUpErrors>({});
+  const [submitting, setSubmitting] = useState(false);
 
   const update = <K extends keyof SignUpInput>(key: K, value: SignUpInput[K]) => setForm((f) => ({ ...f, [key]: value }));
   const errorFor = (key: keyof SignUpInput) => (errors[key] ? t.errors[errors[key]!] : undefined);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
+    setSubmitting(true);
     const result = await services.auth.signUp(form);
     if (result.ok) router.push("/intake");
-    else setErrors(result.errors);
+    else {
+      setErrors(result.errors);
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -72,7 +78,7 @@ export function SignUpForm() {
           />
         </Field>
 
-        <Button type="submit" className="w-full">
+        <Button type="submit" className="w-full" disabled={submitting}>
           {t.submit}
         </Button>
         <p className="text-center text-xs text-muted">{t.demoNote}</p>

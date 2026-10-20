@@ -121,7 +121,7 @@ export const arPractitioner: typeof enPractitioner = {
       emailTaken: "يوجد حساب مسجّل بهذا البريد الإلكتروني بالفعل.",
       passwordTooShort: "يجب ألا تقل كلمة المرور عن ٨ أحرف.",
       invalidPhone: "يُرجى إدخال رقم محمول مصري صحيح.",
-      invalidNationalId: "هذا ليس رقمًا قوميًا مصريًا صحيحًا. يُرجى مراجعة الأرقام الأربعة عشر.",
+      invalidNationalId: "يجب أن يتكوّن الرقم القومي من ١٤ رقمًا بالضبط.",
       invalidNumber: "يُرجى إدخال رقم صحيح.",
       invalidYear: "يُرجى إدخال سنة صحيحة.",
       expired: "هذا التاريخ قد انقضى. لا نقبل إلا التراخيص والشهادات السارية.",

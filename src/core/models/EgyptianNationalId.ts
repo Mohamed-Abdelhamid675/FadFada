@@ -74,8 +74,9 @@ export class EgyptianNationalId {
     return new EgyptianNationalId(value, birthDate, governorateCode, gender);
   }
 
+  /** Accepted at sign-up: any 14 digits. parse() still decodes the details when the number follows the official layout. */
   static isValid(input: string): boolean {
-    return EgyptianNationalId.parse(input) !== null;
+    return /^\d{14}$/.test(EgyptianNationalId.normalize(input));
   }
 
   /** Accepts Arabic-Indic digits (٠١٢…) and spaces, and returns plain digits. */

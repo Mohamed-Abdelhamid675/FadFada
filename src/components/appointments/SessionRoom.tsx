@@ -1,27 +1,32 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { services } from "@/core/container";
 import { DomainError, type DomainErrorCode } from "@/core/errors/DomainError";
 import type { Booking } from "@/core/models/Booking";
 import type { CallRecord } from "@/core/models/CallRecord";
+import type { TranscriptLine, VideoRoomPass } from "@/core/video/VideoGateway";
 import { useSessionViewer } from "@/hooks/useSessionViewer";
+import { useTherapistDirectory } from "@/hooks/useTherapistDirectory";
 import { useTranslator } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils/cn";
 import { TherapistAvatar } from "../therapists/TherapistAvatar";
 import { Button, ButtonLink } from "../ui/Button";
 import { Card } from "../ui/Card";
 import { useConfirm } from "../ui/ConfirmDialog";
+import type { DailyCall } from "@/lib/video/daily";
+import { DailyCallFrame } from "./DailyCallFrame";
 import { InitialAvatar } from "./Counterpart";
 
 /**
- * A placeholder session room. It has no real audio or video yet (that comes with the
- * video provider), but it records when the call starts and ends so it shows in the history.
- * Works for both sides: the client sees the therapist, the practitioner sees the client.
+ * The session room. With Supabase it holds the real Daily video call and, for the provider,
+ * collects the transcript for AI notes; in preview mode it is a placeholder that only records
+ * when the call starts and ends. Works for both sides.
  */
 export function SessionRoom({ bookingId, testMode }: { bookingId: string; testMode: boolean }) {
   const tr = useTranslator();
+  useTherapistDirectory();
   const t = tr.t.room;
   const router = useRouter();
   const { viewer, patient, practitioner, ready } = useSessionViewer();
@@ -33,6 +38,12 @@ export function SessionRoom({ bookingId, testMode }: { bookingId: string; testMo
   const [muted, setMuted] = useState(false);
   const [cameraOn, setCameraOn] = useState(true);
   const [clientName, setClientName] = useState("");
+  const [pass, setPass] = useState<VideoRoomPass | null>(null);
+  const [videoError, setVideoError] = useState<string | null>(null);
+  const [transcribing, setTranscribing] = useState(false);
+  const [finishing, setFinishing] = useState(false);
+  const transcript = useRef<TranscriptLine[]>([]);
+  const callRef = useRef<DailyCall | null>(null);
 
   // Open (or re-open) the call once we know who is signed in.
   useEffect(() => {
@@ -43,6 +54,13 @@ export function SessionRoom({ bookingId, testMode }: { bookingId: string; testMo
         setBooking(found);
         if (found) setClientName(await services.calls.clientNameFor(found));
         setCall(await services.calls.startCall(bookingId, viewer, testMode));
+        if (services.video) {
+          try {
+            setPass(await services.video.joinRoom(bookingId));
+          } catch (e) {
+            setVideoError(e instanceof Error ? e.message : String(e));
+          }
+        }
       } catch (e) {
         if (e instanceof DomainError) setError(e.code);
         else throw e;
@@ -82,9 +100,33 @@ export function SessionRoom({ bookingId, testMode }: { bookingId: string; testMo
   const end = async () => {
     const ok = await confirm({ title: t.endConfirmTitle, message: t.endConfirm, confirmLabel: t.end, cancelLabel: t.stay, tone: "danger" });
     if (!ok) return;
+    await callRef.current?.leave().catch(() => undefined);
     await services.calls.endCall(call.id, viewer);
-    router.push(`${viewer.appointmentsPath}?ended=1`);
+    if (viewer.role !== "practitioner" || !pass) {
+      router.push(`${viewer.appointmentsPath}?ended=1`);
+      return;
+    }
+    // Providers go straight to the notes; with a transcript the AI writes a first draft.
+    if (services.video && transcript.current.length > 0) {
+      setFinishing(true);
+      await services.video.draftNotes(booking.id, transcript.current).catch((e) => console.error("AI notes failed", e));
+    }
+    router.push(`/session/${booking.id}/notes`);
   };
+
+  const toggleTranscription = () => {
+    if (transcribing) callRef.current?.stopTranscription();
+    else callRef.current?.startTranscription({ language: tr.locale, punctuate: true });
+  };
+
+  if (finishing) {
+    return (
+      <Card className="mx-auto max-w-lg text-center">
+        <p className="font-medium">{t.writingNotes}</p>
+        <p className="mt-2 text-sm text-muted">{t.writingNotesHint}</p>
+      </Card>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
@@ -96,6 +138,18 @@ export function SessionRoom({ bookingId, testMode }: { bookingId: string; testMo
         </span>
       </div>
 
+      {pass ? (
+        <DailyCallFrame
+          pass={pass}
+          audioOnly={isAudio}
+          transcribe={viewer.role === "practitioner"}
+          language={tr.locale}
+          transcript={transcript}
+          onTranscribingChange={setTranscribing}
+          onError={setVideoError}
+          callRef={callRef}
+        />
+      ) : (
       <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-[2rem] bg-brand-900 text-white">
         <div className="text-center">
           <div className="mx-auto w-fit scale-125">{otherAvatar}</div>
@@ -111,14 +165,25 @@ export function SessionRoom({ bookingId, testMode }: { bookingId: string; testMo
           </div>
         )}
       </div>
+      )}
+
+      {transcribing && <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">{viewer.role === "practitioner" ? t.transcribingProvider : t.transcribingClient}</p>}
+      {videoError && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">{tr.format(t.videoError, { reason: videoError })}</p>}
 
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <Button variant="secondary" onClick={() => setMuted((m) => !m)}>
-          {muted ? t.unmute : t.mute}
-        </Button>
-        {!isAudio && (
+        {!pass && (
+          <Button variant="secondary" onClick={() => setMuted((m) => !m)}>
+            {muted ? t.unmute : t.mute}
+          </Button>
+        )}
+        {!pass && !isAudio && (
           <Button variant="secondary" onClick={() => setCameraOn((c) => !c)}>
             {cameraOn ? t.cameraOff : t.cameraOn}
+          </Button>
+        )}
+        {pass && viewer.role === "practitioner" && (
+          <Button variant="secondary" onClick={toggleTranscription}>
+            {transcribing ? t.stopNotes : t.startNotes}
           </Button>
         )}
         <Button onClick={end} className="bg-red-600 hover:bg-red-700">
@@ -126,7 +191,7 @@ export function SessionRoom({ bookingId, testMode }: { bookingId: string; testMo
         </Button>
       </div>
 
-      <p className="mx-auto max-w-2xl text-center text-sm text-muted">{t.notice}</p>
+      <p className="mx-auto max-w-2xl text-center text-sm text-muted">{pass ? t.privacyNotice : t.notice}</p>
     </div>
   );
 }

@@ -7,6 +7,7 @@ import type { Booking } from "@/core/models/Booking";
 import type { SessionViewer } from "@/core/models/SessionViewer";
 import type { SessionHistoryEntry, SessionListItem } from "@/core/services/SessionCallService";
 import { useSessionViewer } from "@/hooks/useSessionViewer";
+import { useTherapistDirectory } from "@/hooks/useTherapistDirectory";
 import { useTranslator } from "@/i18n/LocaleProvider";
 import { ButtonLink } from "../ui/Button";
 import { Card } from "../ui/Card";
@@ -24,6 +25,7 @@ const HISTORY_PREVIEW = 5;
  */
 export function AppointmentsPage({ role }: { role: SessionViewer["role"] }) {
   const tr = useTranslator();
+  useTherapistDirectory();
   const t = tr.t.bookings;
   const params = useSearchParams();
   const { viewer, practitioner, ready } = useSessionViewer();

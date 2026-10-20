@@ -4,8 +4,9 @@ import { IntakeAnswers, type IntakeRecord } from "../../models/IntakeAnswers";
 import { Patient, type PatientRecord } from "../../models/Patient";
 import { PractitionerAccount, type PractitionerAccountRecord } from "../../models/PractitionerAccount";
 import { PractitionerApplication, type ApplicationRecord } from "../../models/PractitionerApplication";
+import { SessionNote, type SessionNoteRecord } from "../../models/SessionNote";
 import type { TimeSlot } from "../../models/TimeSlot";
-import type { ApplicationStore, BookingStore, CallStore, IntakeStore, PatientStore, PractitionerStore } from "../ports";
+import type { ApplicationStore, BookingStore, CallStore, IntakeStore, PatientStore, PractitionerStore, SessionNoteStore } from "../ports";
 import { LocalStorageRepository } from "./LocalStorageRepository";
 
 /** Browser-storage versions of every store (preview mode). */
@@ -125,5 +126,23 @@ export class LocalCallStore extends LocalStorageRepository<CallRecord, CallRecor
   }
   protected idOf(e: CallRecord) {
     return e.id;
+  }
+}
+
+export class LocalSessionNoteStore extends LocalStorageRepository<SessionNote, SessionNoteRecord> implements SessionNoteStore {
+  constructor() {
+    super("hc.sessionNotes");
+  }
+  findByBooking(bookingId: string) {
+    return this.findById(bookingId);
+  }
+  protected toRecord(e: SessionNote) {
+    return e.toRecord();
+  }
+  protected fromRecord(r: SessionNoteRecord) {
+    return SessionNote.fromRecord(r);
+  }
+  protected idOf(e: SessionNote) {
+    return e.bookingId;
   }
 }

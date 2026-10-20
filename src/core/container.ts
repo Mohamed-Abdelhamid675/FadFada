@@ -8,18 +8,21 @@ import {
   LocalApplicationStore,
   LocalBookingStore,
   LocalCallStore,
+  LocalSessionNoteStore,
   LocalIntakeStore,
   LocalPatientStore,
   LocalPractitionerStore,
 } from "./repositories/local/LocalStores";
-import type { ApplicationStore, BookingStore, CallStore, IntakeStore, PatientStore, PractitionerStore } from "./repositories/ports";
+import type { ApplicationStore, BookingStore, CallStore, IntakeStore, PatientStore, PractitionerStore, SessionNoteStore } from "./repositories/ports";
 import {
   SupabaseApplicationStore,
   SupabaseBookingStore,
   SupabaseCallStore,
+  SupabaseSessionNoteStore,
   SupabaseIntakeStore,
   SupabasePatientStore,
   SupabasePractitionerStore,
+  SupabaseProviderDirectory,
 } from "./repositories/supabase/SupabaseStores";
 import { TherapistRepository } from "./repositories/TherapistRepository";
 import { ApplicationReviewService } from "./services/ApplicationReviewService";
@@ -29,7 +32,10 @@ import { IntakeService } from "./services/IntakeService";
 import { MatchingService } from "./services/MatchingService";
 import { PractitionerOnboardingService } from "./services/PractitionerOnboardingService";
 import { SessionCallService } from "./services/SessionCallService";
+import { SessionNoteService } from "./services/SessionNoteService";
 import { TherapistSearchService } from "./services/TherapistSearchService";
+import { SupabaseVideoGateway } from "./video/SupabaseVideoGateway";
+import type { VideoGateway } from "./video/VideoGateway";
 import { LocalDocumentStorage, SupabaseDocumentStorage, type DocumentStorage } from "./storage/DocumentStorage";
 
 /** Everything that stores data. One set for Supabase, one for the browser preview. */
@@ -41,6 +47,7 @@ interface Backend {
   applications: ApplicationStore;
   bookings: BookingStore;
   calls: CallStore;
+  notes: SessionNoteStore;
   documents: DocumentStorage;
 }
 
@@ -54,6 +61,7 @@ function supabaseBackend(): Backend {
     applications: new SupabaseApplicationStore(db),
     bookings: new SupabaseBookingStore(db),
     calls: new SupabaseCallStore(db),
+    notes: new SupabaseSessionNoteStore(db),
     documents: new SupabaseDocumentStorage(db),
   };
 }
@@ -67,6 +75,7 @@ function localBackend(): Backend & { gateway: LocalAuthGateway } {
     applications: new LocalApplicationStore(),
     bookings: new LocalBookingStore(),
     calls: new LocalCallStore(),
+    notes: new LocalSessionNoteStore(),
     documents: new LocalDocumentStorage(),
   };
 }
@@ -91,6 +100,9 @@ class ServiceContainer {
   readonly onboarding: PractitionerOnboardingService;
   readonly review: ApplicationReviewService;
   readonly calls: SessionCallService;
+  readonly notes: SessionNoteService;
+  /** Real video calls and AI notes. Null in preview mode, which keeps the test room. */
+  readonly video: VideoGateway | null;
   /** Preview mode only: test accounts. Null when using Supabase. */
   readonly demo: DemoDataSeeder | null;
 
@@ -100,10 +112,13 @@ class ServiceContainer {
 
     this.auth = new AuthService(b.gateway, b.patients, b.practitioners);
     this.intake = new IntakeService(b.intakes);
-    this.therapists = new TherapistSearchService(new TherapistRepository(therapistRecords));
+    const providers = this.usesSupabase ? new SupabaseProviderDirectory(getSupabase()) : null;
+    this.therapists = new TherapistSearchService(new TherapistRepository(therapistRecords), providers && (() => providers.loadApproved()));
     this.matching = new MatchingService();
     this.bookings = new BookingService(b.bookings, this.therapists);
     this.calls = new SessionCallService(b.bookings, b.calls, b.patients);
+    this.notes = new SessionNoteService(b.notes, b.bookings, b.applications);
+    this.video = this.usesSupabase ? new SupabaseVideoGateway(getSupabase()) : null;
     this.onboarding = new PractitionerOnboardingService(this.auth, b.applications, b.documents);
     this.review = new ApplicationReviewService(b.applications, b.practitioners, b.documents);
     this.demo = local
